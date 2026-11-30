@@ -631,6 +631,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .bg-bar i { display: block; height: 100%; border-radius: 5px; background: var(--deposit); }
   .bg-bar i.warn { background: var(--brass); }
   .bg-bar i.over { background: var(--withdraw); }
+  .bg-bar i.full { background: var(--brass); }
   .bg-over { color: var(--withdraw); font-weight: 700; }
   .bg-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
   .bg-item .nm { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
@@ -918,7 +919,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .ba-sec h4 em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--withdraw); }
   .ba-row { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; } .ba-row .top { display: flex; justify-content: space-between; gap: 8px; }
   .ba-st { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 8px; margin-left: 6px; white-space: nowrap; }
-  .ba-st.over { background: #f3d6d6; color: var(--withdraw); } .ba-st.warn { background: #f4e6c0; color: #8a6a1f; } .ba-st.ok { background: #d9ecdd; color: var(--deposit); }
+  .ba-st.over { background: #f3d6d6; color: var(--withdraw); } .ba-st.full { background: #f0dcc2; color: #8a5a1f; } .ba-st.warn { background: #f4e6c0; color: #8a6a1f; } .ba-st.ok { background: #d9ecdd; color: var(--deposit); }
   .hcard .hc-mut { font-size: 12.5px; color: var(--ink-soft); }
   .pick-row { display: flex; align-items: center; gap: 10px; padding: 11px 4px; border-bottom: 1px solid var(--line); font-size: 15px; } .pick-row input { width: 20px; height: 20px; } .pick-row small { display: block; color: var(--ink-soft); font-size: 12px; }
 
@@ -4487,6 +4488,14 @@ function setChartStyle(k) {
 /* ================= budgets ================= */
 let bgKind = 'month';
 function budgetClass(pct) { return pct >= 100 ? 'over' : (pct >= 80 ? 'warn' : ''); }
+// over = spent past the budget; full = spent exactly the budget (100%, not over); warn = 80–99%
+function budgetState(used, total) {
+  if (!(total > 0)) return 'ok';
+  const d = used - total;                    // tolerance of half a satang so rounding doesn't read full as over
+  if (d > 0.005) return 'over';
+  if (d >= -0.005) return 'full';
+  return used / total >= 0.8 ? 'warn' : 'ok';
+}
 function openBudget(kind) { closeSettings(); bgKind = kind && KIND_NAMES[kind] ? kind : 'month'; renderBudget(); document.getElementById('budgetOverlay').classList.add('show'); }
 function closeBudget() { document.getElementById('budgetOverlay').classList.remove('show'); renderBudgetCard(); }
 function bgSet(kind) { bgKind = kind; renderBudget(); }
@@ -6915,7 +6924,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261128081000';
+const PAGE_BUILD = '20261130181500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7316,25 +7325,27 @@ function budgetOverview() {
     if (b.total) { const used = sumRange(r.start, r.end, 'out'); const it = { k, name: '💰 รวมทุกหมวด', tot: true, used, total: b.total, pct: used / b.total * 100 }; rows.push(it); items.push(it); }
     Object.keys(b.cats || {}).forEach(c => { if (!(b.cats[c] > 0)) return; const used = sumRange(r.start, r.end, 'out', c); items.push({ k, name: catIconFor('out', c) + ' ' + c, used, total: b.cats[c], pct: used / b.cats[c] * 100 }); });
   });
-  return { rows, items, over: items.filter(x => x.pct >= 100).length, warn: items.filter(x => x.pct >= 80 && x.pct < 100).length };
+  items.forEach(x => { x.state = budgetState(x.used, x.total); });
+  return { rows, items, over: items.filter(x => x.state === 'over').length, full: items.filter(x => x.state === 'full').length, warn: items.filter(x => x.state === 'warn').length };
 }
 function budgetMoreBar(all, hidden) {
   if (!all.items.length) return '';
-  const st = all.over ? `<b>⚠️ เกินงบ ${all.over} รายการ</b>` : (all.warn ? `ใกล้เต็ม ${all.warn} รายการ` : 'ยังไม่เกินงบ');
+  const st = all.over ? `<b>⚠️ เกินงบ ${all.over} รายการ</b>` : (all.full ? `เต็ม ${all.full} รายการ` : (all.warn ? `ใกล้เต็ม ${all.warn} รายการ` : 'ยังไม่เกินงบ'));
   return `<div class="hc-more" onclick="openBudgetAll()"><span>${hidden ? 'ดูงบอื่นๆ อีก ' + hidden + ' รายการ' : 'ดูแยกวัน/สัปดาห์/เดือน/ปี'} · ${st}</span><span>▾</span></div>`;
 }
 function openBudgetAll() {
   const all = budgetOverview(); const body = document.getElementById('baBody');
   if (!all.items.length) { body.innerHTML = '<div class="hc-mut">ยังไม่ได้ตั้งงบ</div>'; }
   else {
-    let h = `<div class="cd-total" style="margin-bottom:2px;">${all.over ? '⚠️ เกินงบ ' + all.over + ' รายการ' : '✅ ยังไม่มีรายการไหนเกินงบ'}${all.warn ? ' · ใกล้เต็ม ' + all.warn : ''}</div>`;
+    let h = `<div class="cd-total" style="margin-bottom:2px;">${all.over ? '⚠️ เกินงบ ' + all.over + ' รายการ' : '✅ ยังไม่มีรายการไหนเกินงบ'}${all.full ? ' · เต็ม ' + all.full : ''}${all.warn ? ' · ใกล้เต็ม ' + all.warn : ''}</div>`;
     ['day', 'week', 'month', 'year'].forEach(k => {
       const its = all.items.filter(x => x.k === k); if (!its.length) return;
-      const ov = its.filter(x => x.pct >= 100).length;
+      const ov = its.filter(x => x.state === 'over').length;
       h += `<div class="ba-sec"><h4><span>งบ${KIND_NAMES[k] === 'วัน' ? 'รายวัน' : KIND_NAMES[k] === 'สัปดาห์' ? 'รายสัปดาห์' : KIND_NAMES[k] === 'เดือน' ? 'รายเดือน' : 'รายปี'} (${KIND_NOW[k]})</span>${ov ? '<em>เกิน ' + ov + '</em>' : ''}</h4>`;
       its.slice().sort((x, y) => y.pct - x.pct).forEach(x => {
-        const stt = x.pct >= 100 ? '<span class="ba-st over">เกินงบ</span>' : x.pct >= 80 ? '<span class="ba-st warn">ใกล้เต็ม</span>' : '<span class="ba-st ok">ปกติ</span>';
-        h += `<div class="ba-row"><div class="top"><span>${x.name}${stt}</span><span class="${x.pct >= 100 ? 'bg-over' : ''}">${fmt(x.used)} / ${fmt(x.total)}</span></div><div class="bg-bar"><i class="${budgetClass(x.pct)}" style="width:${Math.min(100, x.pct)}%"></i></div></div>`;
+        const stt = x.state === 'over' ? '<span class="ba-st over">เกินงบ</span>' : x.state === 'full' ? '<span class="ba-st full">เต็ม</span>' : x.state === 'warn' ? '<span class="ba-st warn">ใกล้เต็ม</span>' : '<span class="ba-st ok">ปกติ</span>';
+        const bar = x.state === 'over' ? 'over' : x.state === 'full' ? 'full' : x.state === 'warn' ? 'warn' : '';
+        h += `<div class="ba-row"><div class="top"><span>${x.name}${stt}</span><span class="${x.state === 'over' ? 'bg-over' : ''}">${fmt(x.used)} / ${fmt(x.total)}</span></div><div class="bg-bar"><i class="${bar}" style="width:${Math.min(100, x.pct)}%"></i></div></div>`;
       });
       h += '</div>';
     });
