@@ -6833,13 +6833,17 @@ async function processSlipFile(file) {
   try {
     const { base64, mediaType } = await resizeAndEncode(file);
     const result = await analyzeSlip(base64, mediaType);
+    const amt = Number(result.amount);
+    const gotAmount = Number.isFinite(amt) && amt > 0;
     openSheet(result.type === 'out' ? 'out' : 'in', {
-      amount: result.amount || '',
+      amount: gotAmount ? amt : '',
       date: result.date || todayStr(),
       time: /^([01]\d|2[0-3]):[0-5]\d$/.test(result.time || '') ? result.time : '',
       note: result.note || '',
       category: result.category || null
     });
+    // the read can succeed yet find no number (blurry slip). Say so, so the empty amount box isn't a silent mystery.
+    showToast(gotAmount ? '✅ อ่านสลิปแล้ว เช็กตัวเลขให้ถูกก่อนบันทึกนะ' : '⚠️ อ่านสลิปแล้วแต่ไม่เจอตัวเลขเงิน กรอกยอดเองได้เลย (แนบรูปให้แล้ว)', 6000);
   } catch (err) {
     console.error('Slip scan failed:', err);
     const msg = (err && err.message) ? err.message : 'ไม่ทราบสาเหตุ';
@@ -6925,7 +6929,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261201084500';
+const PAGE_BUILD = '20261201220000';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
