@@ -900,7 +900,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .hcard .hc-t a { font-weight: 400; font-size: 12.5px; color: var(--brass); text-decoration: none; cursor: pointer; }
   .hcard .hc-bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 4px 0 10px; } .hcard .hc-bar i { display: block; height: 100%; background: var(--deposit); } .hcard .hc-bar i.warn { background: #C98A1B; } .hcard .hc-bar i.over { background: var(--withdraw); }
   .hcard .hc-row { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 3px; } .hcard .hc-big { font-size: 26px; font-weight: 700; font-family: 'Noto Serif Thai', serif; }
-  .hcard .hc-bar i.warn { background: var(--brass); } .hcard .hc-bar i.over { background: var(--withdraw); }
+  .hcard .hc-bar i.warn { background: var(--brass); } .hcard .hc-bar i.over { background: var(--withdraw); } .hcard .hc-bar i.full { background: #C98A1B; }
   .hcard .hc-row .ov { color: var(--withdraw); font-weight: 700; }
   #annOverlay { align-items: center; padding: 18px; z-index: 60; } #annOverlay .sheet { border-radius: 20px; max-width: 420px; animation: none; box-shadow: 0 18px 50px rgba(0,0,0,.4); }
   .ann-p { font-size: 15px; line-height: 1.65; margin: 0 0 10px; } .ann-hl { background: #FFF6DE; border: 1px solid #E8D9A8; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; line-height: 1.6; margin: 4px 0 10px; }
@@ -4581,7 +4581,8 @@ function renderBudgetCard() {
   if (budgetOpen) {
     html += '<div class="bg-card">';
     rows.forEach(x => {
-      html += `<div class="bg-row"><div class="top"><span>${KIND_NOW[x.k]}</span><span class="${x.pct >= 100 ? 'bg-over' : ''}">${fmt(x.used)} / ${fmt(x.total)}</span></div><div class="bg-bar"><i class="${budgetClass(x.pct)}" style="width:${Math.min(100, x.pct)}%"></i></div></div>`;
+      const s = budgetState(x.used, x.total), bar = s === 'over' ? 'over' : s === 'full' ? 'full' : s === 'warn' ? 'warn' : '';
+      html += `<div class="bg-row"><div class="top"><span>${KIND_NOW[x.k]}</span><span class="${s === 'over' ? 'bg-over' : ''}">${fmt(x.used)} / ${fmt(x.total)}</span></div><div class="bg-bar"><i class="${bar}" style="width:${Math.min(100, x.pct)}%"></i></div></div>`;
     });
     if (overs.length) html += '<div class="bg-row bg-over">' + overs.slice(0, 5).join('<br>') + (overs.length > 5 ? '<br>…และอีก ' + (overs.length - 5) : '') + '</div>';
     html += '<div style="text-align:right;margin-top:8px;"><button type="button" class="chip" onclick="openBudget()">ตั้งค่างบ ›</button></div></div>';
@@ -6924,7 +6925,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261130181500';
+const PAGE_BUILD = '20261201073500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7362,7 +7363,8 @@ function homeCardHtml(id) {
     if (!all.items.length) return h + '<div class="hc-mut">ยังไม่ได้ตั้งงบ กด "ตั้งงบ" เพื่อเริ่ม</div>';
     const MAXB = 6;   // fill the card; anything beyond this is folded into the "see all" bar
     all.items.slice(0, MAXB).forEach(x => {
-      h += `<div class="hc-row"><span>${KIND_NOW[x.k]}${x.tot ? '' : ' · ' + x.name}</span><span class="${x.pct >= 100 ? 'ov' : ''}">${fmt(x.used)} / ${fmt(x.total)}</span></div><div class="hc-bar"><i class="${budgetClass(x.pct)}" style="width:${Math.min(100, x.pct)}%"></i></div>`;
+      const bar = x.state === 'over' ? 'over' : x.state === 'full' ? 'full' : x.state === 'warn' ? 'warn' : '';
+      h += `<div class="hc-row"><span>${KIND_NOW[x.k]}${x.tot ? '' : ' · ' + x.name}</span><span class="${x.state === 'over' ? 'ov' : ''}">${fmt(x.used)} / ${fmt(x.total)}</span></div><div class="hc-bar"><i class="${bar}" style="width:${Math.min(100, x.pct)}%"></i></div>`;
     });
     return h + budgetMoreBar(all, Math.max(0, all.items.length - MAXB));
   }
