@@ -6925,7 +6925,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261201073500';
+const PAGE_BUILD = '20261201084500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7006,7 +7006,8 @@ function showNewMonthBanner(prevMonthKey) {
   `;
   const container = document.querySelector('.passbook');
   if (container) container.prepend(banner);
-  notify('news', '🎉 เดือนใหม่แล้ว', 'ดูสรุปยอดเดือน ' + THAI_MONTHS[m - 1] + ' ' + (y + 543) + ' ในแอปได้เลย', 'm' + prevMonthKey);
+  // no notification here: the push Worker already sends one monthly summary notification (📊 สรุปเดือน) on the 1st,
+  // so firing one from the app too would double it. This in-app banner still shows when the app is opened.
 }
 
 function dismissNewMonthBanner() {
