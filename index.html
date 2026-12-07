@@ -637,6 +637,11 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .bg-item .nm { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
   .bg-item .sub { font-size: 12px; color: var(--ink-soft); margin: 2px 0 6px; }
   .bg-item input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 15px; font-family: inherit; background: #fff; }
+  .bg-exclude { padding: 8px 0 12px; border-bottom: 1px solid var(--line); }
+  .bg-ex-head { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
+  .bg-ex-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bg-ex-item { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+  .bg-ex-item input { width: auto; accent-color: var(--withdraw); }
   .saving-line { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--brass-light); background: rgba(184,146,47,0.08); font-family: inherit; font-size: 13px; color: var(--ink-soft); cursor: pointer; text-align: left; }
   .saving-line b { color: var(--ink); font-size: 15px; }
   .jar-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
@@ -1928,7 +1933,7 @@ const CAT_TRASH_KEY = 'categoryTrash';
 const CUSTOM_EMOJI_KEY = 'customEmojis';
 const TEXT_SIZE_KEY = 'uiTextSize';
 const LAST_BACKUP_KEY = 'lastBackupAt';
-const APP_VERSION_LABEL = 'V2.4';
+const APP_VERSION_LABEL = 'V2.5';
 const TEXT_ZOOMS = { normal: 1, large: 1.12, xlarge: 1.24 };
 let customEmojis = [];
 
@@ -4352,6 +4357,12 @@ function sumRange(start, end, type, cat) {
   }
   return Math.round(sum * 100) / 100;
 }
+// total 'out' for a budget's "all categories" line, minus the categories the user chose not to count (budgets.exclude)
+function totalOutUsed(start, end) {
+  let used = sumRange(start, end, 'out');
+  (budgets.exclude || []).forEach(c => { used -= sumRange(start, end, 'out', c); });
+  return Math.round(used * 100) / 100;
+}
 function catTotals(start, end, type) {
   const m = {};
   for (const t of transactions) if (t.type === type && t.date >= start && t.date <= end) m[t.category] = (m[t.category] || 0) + t.amount;
@@ -4532,6 +4543,29 @@ function budgetItem(kind, cat, label, used, value, extraNote) {
   update();
   return el;
 }
+// pick which expense categories are left OUT of the "all categories" total (global, applies to every period)
+function budgetExcludePicker() {
+  const wrap = document.createElement('div'); wrap.className = 'bg-exclude';
+  const cats = (categories.out || []);
+  if (!cats.length) return wrap;
+  const ex = budgets.exclude || [];
+  wrap.innerHTML = '<div class="bg-ex-head">ไม่นับหมวดนี้ในงบรวม (ติ๊ก = ไม่นับ เช่น ที่พัก/จ่ายหนี้) · หมวดที่ติ๊กยังนับในงบของหมวดเอง</div>';
+  const list = document.createElement('div'); list.className = 'bg-ex-list';
+  cats.forEach(c => {
+    const lab = document.createElement('label'); lab.className = 'bg-ex-item';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = ex.includes(c.name);
+    cb.addEventListener('change', () => {
+      let arr = (budgets.exclude || []).slice();
+      if (cb.checked) { if (!arr.includes(c.name)) arr.push(c.name); } else arr = arr.filter(x => x !== c.name);
+      if (arr.length) budgets.exclude = arr; else delete budgets.exclude;
+      saveBudgets(); renderBudget();   // redraw so the total above reflects the change
+    });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + catIconFor('out', c.name) + ' ' + c.name));
+    list.appendChild(lab);
+  });
+  wrap.appendChild(list);
+  return wrap;
+}
 function renderBudget() {
   document.getElementById('bgPeriod').innerHTML = ['day', 'week', 'month', 'year'].map(k => `<button type="button" class="${k === bgKind ? 'on' : ''}" onclick="bgSet('${k}')">ต่อ${KIND_NAMES[k]}</button>`).join('');
   const r = periodRange(bgKind, todayStr());
@@ -4539,7 +4573,8 @@ function renderBudget() {
   const body = document.getElementById('bgBody'); body.innerHTML = '';
   const b = budgets[bgKind] || {};
   const head = document.createElement('div'); head.className = 'field-label'; head.innerHTML = '<span><b>งบรวมทุกหมวด</b></span>'; body.appendChild(head);
-  body.appendChild(budgetItem(bgKind, null, '💰 รายจ่ายทั้งหมด', sumRange(r.start, r.end, 'out'), b.total));
+  body.appendChild(budgetItem(bgKind, null, '💰 รายจ่ายทั้งหมด', totalOutUsed(r.start, r.end), b.total));
+  body.appendChild(budgetExcludePicker());
   const h2 = document.createElement('div'); h2.className = 'field-label'; h2.innerHTML = '<span><b>งบแยกตามหมวด</b> (ไม่บังคับ)</span>'; body.appendChild(h2);
   const names = (categories.out || []).map(c => c.name);
   Object.keys(b.cats || {}).forEach(n => { if (!names.includes(n)) names.push(n); });
@@ -4564,7 +4599,7 @@ function renderBudgetCard() {
     const b = budgets[k]; if (!b) return;
     const r = periodRange(k, t);
     if (b.total) {
-      const used = sumRange(r.start, r.end, 'out'); const pct = used / b.total * 100;
+      const used = totalOutUsed(r.start, r.end); const pct = used / b.total * 100;
       rows.push({ k, used, total: b.total, pct });
       if (used > b.total) overs.push('⚠️ รวมทุกหมวด เกินงบ' + KIND_NOW[k].replace('นี้', ''));
     }
@@ -4596,7 +4631,7 @@ function notifyBudget(entry) {
     const b = budgets[k]; if (!b) return;
     const r = periodRange(k, t);
     if (entry.date < r.start || entry.date > r.end) return;
-    if (b.total) { const after = sumRange(r.start, r.end, 'out'); if (after > b.total && after - entry.amount <= b.total) msgs.push('เกินงบรวม' + KIND_NOW[k].replace('นี้', '') + 'แล้ว'); }
+    if (b.total && !(budgets.exclude || []).includes(entry.category)) { const after = totalOutUsed(r.start, r.end); if (after > b.total && after - entry.amount <= b.total) msgs.push('เกินงบรวม' + KIND_NOW[k].replace('นี้', '') + 'แล้ว'); }
     const cb = (b.cats || {})[entry.category];
     if (cb) { const after = sumRange(r.start, r.end, 'out', entry.category); if (after > cb && after - entry.amount <= cb) msgs.push('หมวด ' + entry.category + ' เกินงบ' + KIND_NOW[k].replace('นี้', '')); }
   });
@@ -6136,6 +6171,11 @@ async function shareYearImg() {
 /* ----- What's new (release notes) ----- */
 // Newest first. Every new release: add a new entry at the TOP and bump APP_VERSION_LABEL + sw.js.
 const RELEASE_NOTES = [
+  { ver: 'V2.5', date: '2026-12-07', items: [
+    { e: '🎯', t: 'เลือกหมวดที่ไม่นับในงบรวม', d: 'ในหน้าตั้งงบ ติ๊กหมวดที่ไม่อยากให้นับใน "งบรวมทุกหมวด" ได้ (เช่น ที่พัก จ่ายหนี้) จ่ายบิลก้อนใหญ่แล้วงบรวมจะไม่พุ่งเกิน — หมวดที่ติ๊กยังนับในงบของหมวดเองปกติ' },
+    { e: '🧾', t: 'สแกนสลิปเสถียรขึ้น', d: 'อ่านนิ่งขึ้น ลองซ้ำเองเมื่อระบบไม่ว่าง และถ้าอ่านไม่เจอตัวเลขจะบอกให้กรอกเอง ไม่เปิดหน้าเปล่าเงียบๆ' },
+    { e: '💯', t: 'งบ "เต็ม" แยกจาก "เกินงบ"', d: 'ใช้ครบงบพอดีจะขึ้น "เต็ม" สีทอง ไม่ใช่สีแดงเหมือนเกินงบ' }
+  ] },
   { ver: 'V2.4', date: '2026-11-27', items: [
     { e: '📎', t: 'แนบรูปในความคิดเห็นได้', d: 'หน้าส่งความคิดเห็นแนบรูปหรือภาพแคปหน้าจอได้สูงสุด 3 รูป อธิบายปัญหาได้ง่ายขึ้น' },
     { e: '🔔', t: 'แจ้งเตือนสำคัญเด้งทันที', d: 'มีเวอร์ชันใหม่ ประกาศ/ปิดปรับปรุง และสรุปเดือน (วันที่ 1 เวลา 08:00) เด้งแม้ปิดแอป ไม่ต้องรอเวลาเตือนที่ตั้งไว้ (เปิดหัวข้อข่าวสารไว้ในตั้งค่าการแจ้งเตือน)' },
@@ -6929,7 +6969,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261201220000';
+const PAGE_BUILD = '20261207064000';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7328,7 +7368,7 @@ function budgetOverview() {
   const t = todayStr(), rows = [], items = [];
   ['day', 'week', 'month', 'year'].forEach(k => {
     const b = budgets[k]; if (!b) return; const r = periodRange(k, t);
-    if (b.total) { const used = sumRange(r.start, r.end, 'out'); const it = { k, name: '💰 รวมทุกหมวด', tot: true, used, total: b.total, pct: used / b.total * 100 }; rows.push(it); items.push(it); }
+    if (b.total) { const used = totalOutUsed(r.start, r.end); const it = { k, name: '💰 รวมทุกหมวด', tot: true, used, total: b.total, pct: used / b.total * 100 }; rows.push(it); items.push(it); }
     Object.keys(b.cats || {}).forEach(c => { if (!(b.cats[c] > 0)) return; const used = sumRange(r.start, r.end, 'out', c); items.push({ k, name: catIconFor('out', c) + ' ' + c, used, total: b.cats[c], pct: used / b.cats[c] * 100 }); });
   });
   items.forEach(x => { x.state = budgetState(x.used, x.total); });
