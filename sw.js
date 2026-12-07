@@ -5,7 +5,7 @@
 const APP_VERSION = 'V2.5';   // = APP_VERSION_LABEL in index.html; the push Worker announces a change of this label
 // announcement pushed to every phone once (e.g. maintenance); set one line of JSON with a new id, null = none
 const APP_NOTICE = null;
-const BUILD_ID = '20261207084500';
+const BUILD_ID = '20261207090500';
 const CACHE_NAME = 'passbook-cache-' + BUILD_ID;
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
