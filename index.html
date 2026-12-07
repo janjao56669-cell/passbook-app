@@ -4294,6 +4294,10 @@ function sanitizeBudgets(obj) {
     if (Object.keys(cats).length) e.cats = cats;
     if (e.total || e.cats) out[k] = e;
   });
+  if (Array.isArray(obj.exclude)) {
+    const ex = obj.exclude.filter(n => typeof n === 'string' && n && n.length <= 60).slice(0, 200);
+    if (ex.length) out.exclude = ex;
+  }
   return out;
 }
 function sanitizeSavings(obj) {
@@ -6970,7 +6974,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261207090500';
+const PAGE_BUILD = '20261207101000';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
