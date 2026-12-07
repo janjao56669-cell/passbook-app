@@ -4508,7 +4508,7 @@ function budgetState(used, total) {
   return used / total >= 0.8 ? 'warn' : 'ok';
 }
 function openBudget(kind) { closeSettings(); bgKind = kind && KIND_NAMES[kind] ? kind : 'month'; renderBudget(); document.getElementById('budgetOverlay').classList.add('show'); }
-function closeBudget() { document.getElementById('budgetOverlay').classList.remove('show'); renderBudgetCard(); }
+function closeBudget() { document.getElementById('budgetOverlay').classList.remove('show'); renderBudgetCard(); renderHomeCards(); }
 function bgSet(kind) { bgKind = kind; renderBudget(); }
 function budgetItem(kind, cat, label, used, value, extraNote) {
   const el = document.createElement('div'); el.className = 'bg-item';
@@ -6969,7 +6969,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261207064000';
+const PAGE_BUILD = '20261207084500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
