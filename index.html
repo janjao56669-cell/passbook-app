@@ -681,7 +681,9 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .cat-manage-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   .cat-manage-hint { font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; }
   .cat-manage-row { display: flex; gap: 8px; align-items: center; }
-  .cat-manage-row input { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; font-family: 'Noto Sans Thai', sans-serif; background: #fff; }
+  .cat-manage-row input, .cat-manage-row select { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; font-family: 'Noto Sans Thai', sans-serif; background: #fff; }
+  .cat-manage-row select.cat-group-input { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23888' stroke-width='1.6' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+  .cat-manage-row .cat-group-new { order: 10; flex: 0 0 auto; width: calc(100% - 96px); margin: 0 0 6px 96px; box-sizing: border-box; padding: 8px 10px; font-size: 13px; }
   .cat-manage-row .cat-icon-btn {
     flex: 0 0 auto; min-width: 46px; height: 46px; text-align: center; font-size: 20px;
     padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer;
@@ -915,6 +917,8 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .chk-part { display: flex; align-items: center; gap: 8px; margin: 5px 0; } .chk-part > span { flex: 1; min-width: 0; font-size: 14px; } .chk-part input { width: 42%; }
   .chk-sure { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 11px 12px; border-radius: 10px; background: #FFF6DE; border: 1px solid #E8D9A8; font-size: 15px; } .chk-sure input { width: 22px; height: 22px; flex: none; }
   .chk-tx { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--line); } .chk-tx small { color: var(--ink-soft); }
+  .asg-item { padding: 8px 0; border-bottom: 1px solid var(--line); } .asg-tx { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; margin-bottom: 6px; } .asg-tx small { color: var(--ink-soft); }
+  .asg-chips { display: flex; flex-wrap: wrap; gap: 6px; } .asg-bulk { background: var(--page-cream-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; }
   .bk-row { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px dashed var(--line); cursor: pointer; } .bk-row .nm { flex: 1; min-width: 0; } .bk-row .nm small { display: block; color: var(--ink-soft); font-size: 12px; } .bk-row .bal { font-weight: 700; font-size: 16px; text-align: right; }
   .bk-big { font-family: 'Noto Serif Thai', serif; font-size: 28px; font-weight: 700; } .bk-sub { color: var(--ink-soft); font-size: 12.5px; }
   .bk-chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin: 10px 0 4px; } .bk-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--ink-soft); } .bk-bars { display: flex; align-items: flex-end; gap: 2px; width: 100%; height: 100px; justify-content: center; } .bk-bars i { display: block; width: 42%; border-radius: 3px 3px 0 0; min-height: 1px; } .bk-bars i.in { background: var(--deposit); } .bk-bars i.out { background: var(--withdraw); } .bk-col.sel { color: var(--ink); font-weight: 700; } .bk-col { cursor: pointer; }
@@ -1062,6 +1066,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
         <button type="button" class="set-row" onclick="openProfile()"><span class="ic">👤</span><span class="tx">โปรไฟล์ และตกแต่งหน้าปก<span class="sub">ชื่อบัญชี รูปโปรไฟล์ สีธีม รูปพื้นหลัง ข้อมูลพื้นฐาน</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openDecor()"><span class="ic">🎨</span><span class="tx">รูปแบบกราฟ<span class="sub">เลือกกราฟวงกลม หรือกราฟแท่ง</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openCardPick()"><span class="ic">🃏</span><span class="tx">การ์ดที่ปัดบนหน้าแรก<span class="sub">เลือกว่าจะโชว์กระปุก งบ กราฟ ฯลฯ</span></span><span class="arrow">›</span></button>
+        <button type="button" class="set-row" onclick="cycleXmas()"><span class="ic">❄️</span><span class="tx">ธีมคริสต์มาส<span class="sub" id="xmasSub">—</span></span><span class="arrow">›</span></button>
       </div>
     </div>
 
@@ -1082,10 +1087,11 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
         <button type="button" class="set-row" onclick="openRecurList()"><span class="ic">🔁</span><span class="tx">รายการประจำ<span class="sub">ตั้งรายการที่เกิดซ้ำทุกเดือน แล้วให้แอปถามตอนถึงวัน</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openBudget()"><span class="ic">🎯</span><span class="tx">งบค่าใช้จ่าย<span class="sub">ตั้งงบต่อวัน/สัปดาห์/เดือน/ปี แยกหมวดได้</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openSavings()"><span class="ic">🐷</span><span class="tx">เงินออม<span class="sub">แยกเงินเก็บออกจากยอดคงเหลือ หยอด/ถอนได้</span></span><span class="arrow">›</span></button>
-        <button type="button" class="set-row" onclick="openCheck()"><span class="ic">🧮</span><span class="tx">ตรวจยอดเงิน<span class="sub">กรอกเงินจริงที่มี เทียบกับยอดในแอป ถ้าไม่ตรงบอกส่วนต่างและส่งรายงานได้</span></span><span class="arrow">›</span></button>
+        <button type="button" class="set-row" onclick="openCheck()"><span class="ic">🧮</span><span class="tx">ตรวจยอดเงิน<span class="sub">กรอกเงินจริงแยกทีละบัญชี แอปบอกว่าบัญชีไหนต่างเท่าไร ปรับเฉพาะบัญชีนั้นได้</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openNtf()"><span class="ic">🔔</span><span class="tx">การแจ้งเตือน<span class="sub">เด้งเตือนที่แถบแจ้งเตือนมือถือพร้อมเสียง เลือกได้ว่าจะเตือนเรื่องอะไร</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="closeSettings();openBank()"><span class="ic">📒</span><span class="tx">ดูยอด/กราฟ/ประวัติแต่ละบัญชี<span class="sub">ยอดเงินแต่ละธนาคาร กราฟ 6 เดือน ประวัติ ตั้งงบต่อบัญชี</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openAcctManage()"><span class="ic">🏦</span><span class="tx">บัญชี / ธนาคาร<span class="sub">เลือกธนาคารที่แสดง เพิ่มบัญชีของตัวเอง</span></span><span class="arrow">›</span></button>
+        <button type="button" class="set-row" onclick="openAssign()"><span class="ic">🔗</span><span class="tx">ผูกบัญชีให้รายการเก่า<span class="sub" id="asgCount">ใส่บัญชีให้รายการที่จดไว้ก่อนหน้าแต่ยังไม่มีบัญชี</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="exportBackup()"><span class="ic">💾</span><span class="tx">สำรองข้อมูล<span class="sub">บันทึกเป็นไฟล์เก็บไว้ (ย้ายเครื่อง/กันข้อมูลหาย)</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="document.getElementById('restoreFile').click()"><span class="ic">📂</span><span class="tx">กู้คืนข้อมูลจากไฟล์สำรอง<span class="sub">เลือกไฟล์ที่เคยสำรองไว้</span></span><span class="arrow">›</span></button>
         <button type="button" class="set-row" onclick="openReport()"><span class="ic">📊</span><span class="tx">สรุปรายปี (ภาพ / Excel)<span class="sub">รายรับ-รายจ่าย 12 เดือน พร้อมกราฟ ส่งต่อเป็นรูปได้</span></span><span class="arrow">›</span></button>
@@ -1190,6 +1196,14 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
     <div class="sheet-title">🧮 ตรวจยอดเงิน</div>
     <div id="chkBody"></div>
     <div class="sheet-actions" id="chkActs"></div>
+  </div>
+</div>
+
+<div class="overlay" id="assignOverlay">
+  <div class="sheet">
+    <div class="sheet-title">🔗 ผูกบัญชีให้รายการเก่า</div>
+    <div id="asgBody"></div>
+    <div class="sheet-actions"><button class="btn-save in" onclick="closeAssign()">เสร็จแล้ว</button></div>
   </div>
 </div>
 
@@ -1320,7 +1334,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   <div class="sheet">
     <div class="sheet-title">จัดการหมวดหมู่</div>
     <div class="cat-manage-hint">แตะปุ่มไอคอนเพื่อเลือกอีโมจิ (ถ้าไม่เลือก ระบบจะเดาให้) • <b>แตะค้างที่ ☰ แล้วลากขึ้น/ลง เพื่อสลับลำดับ</b></div>
-    <div class="set-note" style="margin:0 0 8px;">ช่องขวาของแต่ละหมวดคือ <b>หมวดใหญ่</b> เว้นว่างไว้ แอปจะจัดให้เอง (ตัวอักษรจางๆ) หรือพิมพ์/เลือกชื่อหมวดใหญ่เองก็ได้ · หมวดใหญ่จะแสดงตอนจดเมื่อมีหมวดตั้งแต่ 9 หมวดขึ้นไป</div>
+    <div class="set-note" style="margin:0 0 8px;">ช่องล่างของแต่ละหมวดคือ <b>หมวดใหญ่</b> · แตะเลือกได้เลย เลือก "จัดให้เอง" แอปจะจัดให้ หรือเลือก "➕ หมวดใหญ่ใหม่" เพื่อตั้งชื่อเอง · หมวดใหญ่จะแสดงตอนจดเมื่อมีหมวดตั้งแต่ 9 หมวดขึ้นไป</div>
     <datalist id="catGroupList"></datalist>
     <div class="cat-manage-list" id="catManageList"></div>
     <button class="cat-add-btn" onclick="addCategoryRow()">+ เพิ่มหมวดหมู่ใหม่</button>
@@ -1934,7 +1948,7 @@ const CAT_TRASH_KEY = 'categoryTrash';
 const CUSTOM_EMOJI_KEY = 'customEmojis';
 const TEXT_SIZE_KEY = 'uiTextSize';
 const LAST_BACKUP_KEY = 'lastBackupAt';
-const APP_VERSION_LABEL = 'V2.5';
+const APP_VERSION_LABEL = 'V2.6';
 const TEXT_ZOOMS = { normal: 1, large: 1.12, xlarge: 1.24 };
 let customEmojis = [];
 
@@ -2084,6 +2098,14 @@ const CAT_GROUP_RULES = {
 const CAT_GROUP_OTHER = '📦 อื่นๆ';
 function guessCatGroup(mode, name) { const r = (CAT_GROUP_RULES[mode] || []).find(([, re]) => re.test(name || '')); return r ? r[0] : CAT_GROUP_OTHER; }
 function catGroupOf(mode, c) { return (c && c.group) || guessCatGroup(mode, c && c.name); }
+function catGroupChoices(mode) { return [...new Set([...(CAT_GROUP_RULES[mode] || []).map(r => r[0]), CAT_GROUP_OTHER, ...categories[mode].map(c => c.group).filter(Boolean)])]; }
+function catGroupOptionsHtml(mode, current, name) {
+  const guess = guessCatGroup(mode, name || ''), groups = catGroupChoices(mode);
+  if (current && !groups.includes(current)) groups.unshift(current);
+  let h = `<option value="" ${current ? '' : 'selected'}>จัดให้เอง · ${escapeHtml(guess)}</option>`;
+  groups.forEach(g => { h += `<option value="${escapeHtml(g)}" ${current === g ? 'selected' : ''}>${escapeHtml(g)}</option>`; });
+  return h + `<option value="__new__">➕ หมวดใหญ่ใหม่…</option>`;
+}
 const CAT_GROUP_MIN = 9;   // group the chips only from this many categories up
 function catGroupsInUse(mode) { const out = []; categories[mode].forEach(c => { const g = catGroupOf(mode, c); if (!out.includes(g)) out.push(g); }); return out; }
 
@@ -2266,6 +2288,7 @@ async function saveEntry(skipCatWarning) {
   const paidFor = !editingTransactionId && currentMode === 'out' && !entryRefund && document.getElementById('paidForChk').checked;
   const paidName = document.getElementById('paidForName').value.trim();
   if (paidFor && !paidName) { showToast('กรุณาใส่ชื่อคนที่จ่ายแทน'); document.getElementById('paidForName').focus(); return; }
+  if (acctChoices().length && !selectedAcct) { showToast('กรุณาเลือกบัญชี/ช่องทางที่เงินเข้า-ออก', 3500); return; }
   if (!selectedCategory && skipCatWarning !== true) {
     document.getElementById('noCatOverlay').classList.add('show');
     return;
@@ -2758,6 +2781,7 @@ async function confirmPaid() {
   const r = receivables.find(x => x.id === payTargetId); if (!r) { closePaidSheet(); return; }
   const v = parseMoney(document.getElementById('payAmount').value);
   if (v === null) { const e = document.getElementById('payError'); e.className = 'fb-error show'; e.textContent = 'กรุณาใส่จำนวนเงินที่ได้รับจริงให้ถูกต้อง'; return; }
+  if (acctChoices().length && !selectedAcct) { const e = document.getElementById('payError'); e.className = 'fb-error show'; e.textContent = 'กรุณาเลือกบัญชี/ช่องทางที่รับเงิน'; return; }
   const id = payTargetId, acct = selectedAcct; closePaidSheet();
   const mode = (document.querySelector('input[name=payMode]:checked') || {}).value;
   await markReceivablePaid(id, v, mode !== 'close', acct);
@@ -3036,7 +3060,8 @@ function addCategoryRow(name, icon, group) {
     <button type="button" class="cat-drag-handle" aria-label="ลากเพื่อสลับลำดับ">☰</button>
     <button type="button" class="${iconBtnClass}" data-empty="${iconBtnEmpty}" ${isImgIcon(icon) ? 'data-img="' + escapeHtml(icon) + '"' : ''} onclick="openEmojiPicker(this)">${iconBtnText}</button>
     <input type="text" class="cat-name-input" value="${safeName}" placeholder="ชื่อหมวดหมู่">
-    <input type="text" class="cat-group-input" list="catGroupList" maxlength="30" value="${group ? escapeHtml(group) : ''}" placeholder="${escapeHtml(guessCatGroup(categoryManageMode, name || ''))}" title="หมวดใหญ่ (เว้นว่าง = ให้แอปจัดให้)">
+    <select class="cat-group-input" title="หมวดใหญ่ (แตะเลือก หรือ ➕ หมวดใหญ่ใหม่)">${catGroupOptionsHtml(categoryManageMode, group, name)}</select>
+    <input type="text" class="cat-group-new" maxlength="30" value="" placeholder="พิมพ์ชื่อหมวดใหญ่ใหม่" hidden>
     <button class="cat-del-btn" type="button">✕</button>
   `;
   row.querySelector('.cat-del-btn').onclick = () => {
@@ -3044,6 +3069,8 @@ function addCategoryRow(name, icon, group) {
     const msg = currentName ? `ต้องการลบหมวดหมู่ "${currentName}" ออกไหมคะ` : 'ต้องการลบแถวนี้ไหมคะ';
     if (confirm(msg)) row.remove();
   };
+  const gsel = row.querySelector('.cat-group-input'), gnew = row.querySelector('.cat-group-new');
+  gsel.addEventListener('change', () => { const isNew = gsel.value === '__new__'; gnew.hidden = !isNew; if (isNew) { gnew.value = ''; gnew.focus(); } });
   list.appendChild(row);
   attachDragHandle(row);
 }
@@ -3136,7 +3163,10 @@ async function saveCategoryManage() {
     const iconBtn = row.querySelector('.cat-icon-btn');
     let icon = iconBtn.dataset.empty === 'true' ? '' : (iconBtn.dataset.img || iconBtn.textContent.trim());
     if (!icon && name) icon = guessCategoryIcon(name);
-    const group = (row.querySelector('.cat-group-input') || { value: '' }).value.trim().slice(0, 30);
+    const gsel = row.querySelector('.cat-group-input');
+    let group = gsel ? gsel.value : '';
+    if (group === '__new__') group = (row.querySelector('.cat-group-new') || { value: '' }).value.trim();
+    group = group.slice(0, 30);
     return group ? { name, icon, group } : { name, icon };
   }).filter(c => c.name.length > 0);
 
@@ -3192,6 +3222,8 @@ function formatThaiDateTime(ts) {
 function refreshSettingsInfo() {
   applyTextSize(getTextSize());
   document.getElementById('versionInfo').textContent = 'เวอร์ชันปัจจุบัน ' + APP_VERSION_LABEL;
+  const asg = document.getElementById('asgCount'); if (asg) { const u = unassignedTx().length; asg.textContent = u ? ('⚠️ มี ' + u + ' รายการยังไม่มีบัญชี แตะเพื่อใส่') : 'ทุกรายการมีบัญชีครบแล้ว'; }
+  renderXmasToggle();
   const info = document.getElementById('backupInfo');
   let last = 0;
   try { last = parseInt(localStorage.getItem(LAST_BACKUP_KEY) || '0', 10) || 0; } catch (e) {}
@@ -3361,7 +3393,7 @@ function delAcctCustom(i) { const n = acctData.custom[i]; acctData.custom.splice
 
 /* ---------- Balance check (compare app total with the real money) ---------- */
 const CHK_KEY = 'balanceChecks', CHK_DAY_KEY = 'chkPromptDay';
-let checks = [], chkStage = 'in', chkRes = null;
+let checks = [], chkStage = 'in', chkRes = null, chkInAccs = [];
 const r2 = v => Math.round(v * 100) / 100;
 function sanitizeChecks(a) {
   if (!Array.isArray(a)) return [];
@@ -3391,40 +3423,42 @@ function chkLastLine() {
 function renderCheck() {
   const body = document.getElementById('chkBody'), acts = document.getElementById('chkActs');
   if (chkStage === 'in') {
-    const names = acctChoices();
-    let h = `<div class="bk-sub">นับเงินที่คุณมีอยู่จริงตอนนี้ <b>รวมทุกที่</b> (ทุกธนาคาร เงินสด กระเป๋าเงินออนไลน์ เงินออม) แล้วกรอกเป็นยอดเดียว</div><div class="bk-sub" style="margin:4px 0 8px;">${escapeHtml(chkLastLine())}</div>`;
-    h += `<div class="field-label"><span>① ยอดเงินจริงรวมทุกที่ (บาท)</span></div><input class="bk-in" id="chkReal" inputmode="decimal" placeholder="เช่น 7,894.06" autocomplete="off">`;
-    h += `<div class="bk-sub" style="margin-top:8px;"><a id="chkHelpLink" style="color:var(--brass);cursor:pointer;">🤔 ไม่แน่ใจ? ช่วยนับทีละที่ ▾</a></div><div id="chkParts" style="display:none;margin-top:4px;"><div class="bk-sub">กรอกยอดแต่ละที่ แอปจะรวมให้ในช่อง ① (ข้ามที่ไม่มีได้)</div>`;
-    names.forEach((n, i) => { h += `<label class="chk-part"><span>${acctIconHtml(n)} ${escapeHtml(n)}</span><input class="bk-in" data-part="${i}" inputmode="decimal" placeholder="0.00" autocomplete="off"></label>`; });
-    h += `<label class="chk-part"><span>➕ อื่นๆ (บัตรอาหาร ฯลฯ)</span><input class="bk-in" data-part="x" inputmode="decimal" placeholder="0.00" autocomplete="off"></label></div>`;
-    h += `<label class="chk-sure"><input type="checkbox" id="chkSure"><span>② ฉันนับแล้ว <b>ชัวร์</b> ว่าตัวเลขนี้ถูก</span></label>`;
+    let list = bkList().filter(a => a.n > 0 || a.hasOpen || Math.abs(a.bal) >= 0.005);
+    if (!list.length) list = bkList().filter(a => acctChoices().includes(a.name));
+    chkInAccs = list;
+    const unassigned = unassignedTx().length;
+    let h = `<div class="bk-sub">กรอกเงินจริงที่มีในแต่ละบัญชีตอนนี้ แอปจะเทียบให้ทีละบัญชีว่าตรงไหม · บัญชีไหนไม่ได้นับ เว้นว่างไว้ได้</div><div class="bk-sub" style="margin:4px 0 8px;">${escapeHtml(chkLastLine())}</div>`;
+    if (unassigned) h += `<div class="chk-box" style="border-color:var(--withdraw)"><div class="bk-sub">⚠️ มี <b>${unassigned}</b> รายการที่ยังไม่ได้ผูกบัญชี ยอดรายบัญชีจะยังไม่ครบ ควรผูกก่อน</div><button class="btn-cancel" style="margin-top:6px;" onclick="closeCheck();openAssign()">ไปผูกบัญชีก่อน</button></div>`;
+    if (!list.length) h += `<div class="bk-sub">ยังไม่มีบัญชีที่มีเงินให้ตรวจ ลองจดรายการหรือตั้งยอดยกมาก่อน</div>`;
+    list.forEach((a, i) => { h += `<label class="chk-part"><span>${acctIconHtml(a.name)} ${escapeHtml(a.name)}<br><small class="bk-sub">แอปคิดว่า ${fmt(a.bal)}</small></span><input class="bk-in" data-acct="${i}" inputmode="decimal" placeholder="${fmt(a.bal)}" autocomplete="off"></label>`; });
+    h += `<label class="chk-sure" style="margin-top:8px;"><input type="checkbox" id="chkSure"><span>ฉันนับแล้ว <b>ชัวร์</b> ว่าตัวเลขนี้ถูก</span></label>`;
     body.innerHTML = h;
     acts.innerHTML = '<button class="btn-cancel" onclick="closeCheck()">ปิด</button><button class="btn-save in" id="chkGo" disabled>ตรวจยอด</button>';
-    const real = document.getElementById('chkReal'), sure = document.getElementById('chkSure'), go = document.getElementById('chkGo');
-    const upd = () => { go.disabled = !(sure.checked && chkNum(real.value) !== null); };
-    real.oninput = upd; sure.onchange = upd;
-    document.getElementById('chkHelpLink').onclick = () => { const b = document.getElementById('chkParts'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
-    body.querySelectorAll('[data-part]').forEach(inp => inp.oninput = () => {
-      let sum = 0, any = false; body.querySelectorAll('[data-part]').forEach(x => { const v = chkNum(x.value); if (v !== null) { sum += v; any = true; } });
-      if (any) real.value = String(r2(sum)); upd();
-    });
-    go.onclick = () => chkRun(chkNum(real.value));
+    const sure = document.getElementById('chkSure'), go = document.getElementById('chkGo');
+    const upd = () => { go.disabled = !(sure.checked && [...body.querySelectorAll('[data-acct]')].some(x => chkNum(x.value) !== null)); };
+    sure.onchange = upd; body.querySelectorAll('[data-acct]').forEach(inp => inp.oninput = upd);
+    go.onclick = chkRun;
     return;
   }
-  // result
-  const R = chkRes, diff = R.diff;
+  // result — per account
+  const R = chkRes;
+  const off = R.perAcct.filter(a => Math.abs(a.d) >= 0.005), okAcc = R.perAcct.filter(a => Math.abs(a.d) < 0.005);
   let h = '';
   if (R.ok) {
-    h += `<div class="chk-big chk-ok">✓ ตรงกัน</div><div class="bk-sub">ยอดในแอปเท่ากับเงินจริง ${fmt(R.real)} บาท บันทึกเป็นจุดตรวจของวันนี้แล้ว</div>`;
+    h += `<div class="chk-big chk-ok">✓ ทุกบัญชีตรง</div><div class="bk-sub">เงินจริงในแต่ละบัญชีเท่ากับที่แอปคิด (รวม ${fmt(R.real)} บาท) บันทึกเป็นจุดตรวจของวันนี้แล้ว</div>`;
+    R.perAcct.forEach(a => { h += `<div class="chk-line"><span>${acctIconHtml(a.name)} ${escapeHtml(a.name)}</span><b>${fmt(a.real)}</b></div>`; });
   } else {
-    h += `<div class="chk-big chk-bad">ไม่ตรงกัน ${diff > 0 ? '−' : '+'}${fmt(Math.abs(diff))}</div><div class="bk-sub">${diff > 0 ? 'แอปแสดง <b>มากกว่า</b>เงินจริง' : 'แอปแสดง <b>น้อยกว่า</b>เงินจริง'} ${fmt(Math.abs(diff))} บาท</div>`;
-    h += `<div class="chk-box"><div class="chk-line"><span>ยอดในแอป</span><b>${fmt(R.app)}</b></div><div class="chk-line"><span>เงินจริงที่คุณนับ</span><b>${fmt(R.real)}</b></div></div>`;
-    h += `<div class="field-label"><span>${R.prev ? 'รายการที่จดตั้งแต่ตรวจครั้งก่อน (' + thaiDateLabel(R.prev.date) + ')' : 'รายการที่จดใน 7 วันล่าสุด'} · ${R.list.length} รายการ</span></div>`;
-    if (R.prev && R.prev.ok) h += `<div class="bk-sub">ครั้งก่อนยอดตรงกัน ส่วนต่างนี้จึงเกิดหลังจากนั้น: จากรายการด้านล่าง หรือเงินที่เข้า/ออกโดยไม่ได้จด (เช่น ค่าธรรมเนียม ดอกเบี้ย)</div>`;
-    R.list.slice(0, 40).forEach(t => { h += `<div class="chk-tx"><span>${catIconHtml(t.type, t.category)} ${escapeHtml(t.category)}${t.note ? ' <small>· ' + escapeHtml(t.note.slice(0, 22)) + '</small>' : ''}<br><small>${escapeHtml(thaiDateLabel(t.date))}${t.time ? ' ' + escapeHtml(t.time) : ''}</small></span><b style="color:var(--${txIn(t) ? 'deposit' : 'withdraw'})">${txAmtLabel(t)}</b></div>`; });
-    if (R.list.length > 40) h += `<div class="bk-sub">…และอีก ${R.list.length - 40} รายการ</div>`;
-    h += `<label class="chk-part" style="margin-top:10px;"><input type="checkbox" id="chkAttach" style="width:20px;height:20px;flex:none;"><span>แนบรายการข้างบน (ไม่รวมหมายเหตุ) ตอนส่งรายงาน</span></label>`;
-    h += `<div id="chkAdjBox" style="display:none;" class="chk-box"><div class="bk-sub">จะเพิ่มรายการ "ปรับยอด" ${diff > 0 ? 'รายจ่าย' : 'รายรับ'} ${fmt(Math.abs(diff))} บาท เพื่อให้ยอดแอปเท่ากับเงินจริง (ส่วนต่างจะไม่ถูกหาสาเหตุอีก) แน่ใจไหม</div><button class="btn-save in" style="width:100%;margin-top:6px;" id="chkAdjYes">ใช่ ปรับยอดให้ตรง</button></div>`;
+    h += `<div class="chk-big chk-bad">ไม่ตรง ${off.length} บัญชี</div><div class="bk-sub">บัญชีด้านล่างเงินจริงไม่เท่าที่แอปคิด</div>`;
+    off.forEach(a => { h += `<div class="chk-box"><div class="chk-line"><span>${acctIconHtml(a.name)} <b>${escapeHtml(a.name)}</b></span><b style="color:var(--withdraw)">${a.d > 0 ? '−' : '+'}${fmt(Math.abs(a.d))}</b></div><div class="chk-line"><span>แอปคิดว่า</span><span>${fmt(a.bal)}</span></div><div class="chk-line"><span>เงินจริง</span><span>${fmt(a.real)}</span></div></div>`; });
+    if (okAcc.length) h += `<div class="bk-sub">✓ ตรงแล้ว: ${escapeHtml(okAcc.map(a => a.name).join(', '))}</div>`;
+    const offNames = off.map(a => a.name), rl = R.list.filter(t => offNames.includes(t.acct));
+    if (rl.length) {
+      h += `<div class="field-label"><span>รายการล่าสุดในบัญชีที่ต่าง · ${rl.length}</span></div>`;
+      rl.slice(0, 30).forEach(t => { h += `<div class="chk-tx"><span>${catIconHtml(t.type, t.category)} ${escapeHtml(t.category)} <small>· ${escapeHtml(t.acct || '')}</small><br><small>${escapeHtml(thaiDateLabel(t.date))}${t.time ? ' ' + escapeHtml(t.time) : ''}</small></span><b style="color:var(--${txIn(t) ? 'deposit' : 'withdraw'})">${txAmtLabel(t)}</b></div>`; });
+      if (rl.length > 30) h += `<div class="bk-sub">…และอีก ${rl.length - 30} รายการ</div>`;
+    }
+    h += `<label class="chk-part" style="margin-top:10px;"><input type="checkbox" id="chkAttach" style="width:20px;height:20px;flex:none;"><span>แนบสรุปรายบัญชีตอนส่งรายงาน</span></label>`;
+    h += `<div id="chkAdjBox" style="display:none;" class="chk-box"><div class="bk-sub">จะเพิ่มรายการ "ปรับยอด" ในแต่ละบัญชีที่ต่าง (${off.length} บัญชี) เพื่อให้ยอดแต่ละบัญชีเท่ากับเงินจริง แน่ใจไหม</div><button class="btn-save in" style="width:100%;margin-top:6px;" id="chkAdjYes">ใช่ ปรับยอดให้ตรง</button></div>`;
   }
   body.innerHTML = h;
   if (R.ok) acts.innerHTML = '<button class="btn-save in" onclick="closeCheck()">เรียบร้อย</button>';
@@ -3435,33 +3469,46 @@ function renderCheck() {
     document.getElementById('chkAdjYes').onclick = chkAdjust;
   }
 }
-function chkRun(real) {
-  if (real === null) return;
-  const app = txNetTotal(), prev = checks[checks.length - 1] || null, list = chkSince(prev), diff = r2(app - real), ok = Math.abs(diff) < 0.005;
-  chkRes = { app, real, diff, ok, prev, list };
+function chkRun() {
+  const perAcct = [];
+  document.querySelectorAll('#chkBody [data-acct]').forEach(inp => {
+    const real = chkNum(inp.value); if (real === null) return;
+    const a = chkInAccs[+inp.dataset.acct]; if (!a) return;
+    perAcct.push({ name: a.name, bal: a.bal, real, d: r2(a.bal - real) });
+  });
+  if (!perAcct.length) return;
+  const ok = perAcct.every(a => Math.abs(a.d) < 0.005);
+  const app = r2(perAcct.reduce((s, a) => s + a.bal, 0)), real = r2(perAcct.reduce((s, a) => s + a.real, 0));
+  const prev = checks[checks.length - 1] || null, list = chkSince(prev);
+  chkRes = { perAcct, ok, app, real, prev, list };
   checks.push({ at: Date.now(), date: todayStr(), app, real, ok, adj: false, n: list.length }); checks = checks.slice(-60); saveChecks();
   chkStage = 'res'; renderCheck(); refreshNotices();
   const sh = document.querySelector('#checkOverlay .sheet'); if (sh) sh.scrollTop = 0;
 }
 async function chkAdjust() {
   const R = chkRes; if (!R || R.ok) return;
-  const type = R.diff > 0 ? 'out' : 'in', name = 'ปรับยอด';
-  if (!(categories[type] || []).some(c => c.name === name)) { categories[type].push({ name, icon: '⚖️' }); try { await saveCategories(); } catch (e) {} }
-  transactions.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), type, amount: Math.abs(R.diff), date: todayStr(), category: name, note: 'ปรับยอดให้ตรงกับของจริง (ตรวจยอด)', createdAt: Date.now(), time: nowHM() });
+  const off = R.perAcct.filter(a => Math.abs(a.d) >= 0.005); if (!off.length) return;
+  ['out', 'in'].forEach(type => { if (off.some(a => (a.d > 0 ? 'out' : 'in') === type) && !(categories[type] || []).some(c => c.name === 'ปรับยอด')) categories[type].push({ name: 'ปรับยอด', icon: '⚖️' }); });
+  try { await saveCategories(); } catch (e) {}
+  const now = Date.now();
+  off.forEach((a, i) => { const type = a.d > 0 ? 'out' : 'in'; transactions.push({ id: (now + i) + '-' + Math.random().toString(36).slice(2, 7), type, amount: Math.abs(a.d), date: todayStr(), category: 'ปรับยอด', note: 'ปรับยอด ' + a.name + ' ให้ตรงกับของจริง (ตรวจยอด)', createdAt: now + i, time: nowHM(), acct: a.name }); });
   await saveTransactions();
   const l = checks[checks.length - 1]; if (l) { l.adj = true; saveChecks(); }
-  render(); closeCheck(); showToast('ปรับยอดแล้ว ยอดแอปเท่ากับเงินจริง', 3500);
+  render(); closeCheck(); showToast('ปรับยอด ' + off.length + ' บัญชีแล้ว ยอดตรงกับเงินจริง', 3500);
 }
 let chkSending = false;
 async function chkSend() {
   if (chkSending || !chkRes) return;
   const R = chkRes, btn = document.getElementById('chkSend');
-  const prev = R.prev ? (thaiDateLabel(R.prev.date) + (R.prev.ok ? ' ตรง' : ' ต่าง ' + fmt(Math.abs(r2(R.prev.app - R.prev.real))))) : 'ไม่มี';
-  let text = '[ตรวจยอด] ' + todayStr() + ' ' + nowHM() + ' ' + APP_VERSION_LABEL + '\nยอดแอป ' + fmt(R.app) + ' | เงินจริง ' + fmt(R.real) + ' | ต่าง ' + (R.diff > 0 ? 'แอปมากกว่า ' : 'แอปน้อยกว่า ') + fmt(Math.abs(R.diff)) + '\nครั้งก่อน: ' + prev + ' | รายการตั้งแต่นั้น ' + R.list.length + ' | รวมทั้งหมด ' + transactions.length;
+  const off = R.perAcct.filter(a => Math.abs(a.d) >= 0.005);
+  let text = '[ตรวจยอด] ' + todayStr() + ' ' + nowHM() + ' ' + APP_VERSION_LABEL + '\n';
+  text += off.length ? ('ไม่ตรง ' + off.length + ' บัญชี:\n' + off.map(a => a.name + ' แอป ' + fmt(a.bal) + ' จริง ' + fmt(a.real) + ' ต่าง ' + (a.d > 0 ? '+' : '−') + fmt(Math.abs(a.d))).join('\n')) : 'ทุกบัญชีตรง';
+  text += '\nรวม แอป ' + fmt(R.app) + ' | จริง ' + fmt(R.real) + ' | ทุกรายการ ' + transactions.length;
   const att = document.getElementById('chkAttach');
   if (att && att.checked) {
-    text += '\n';
-    for (const t of R.list) { const line = (t.amount < 0 ? '+คืน' : t.type === 'in' ? '+' : '-') + Math.abs(t.amount) + ' ' + t.category + ' ' + String(t.date).slice(5) + (t.acct ? ' ' + t.acct : '') + '\n'; if ((text + line).length > 950) { text += '…'; break; } text += line; }
+    const offNames = off.map(a => a.name);
+    text += '\nรายการล่าสุดในบัญชีที่ต่าง:\n';
+    for (const t of R.list.filter(t => offNames.includes(t.acct))) { const line = (t.amount < 0 ? '+คืน' : t.type === 'in' ? '+' : '-') + Math.abs(t.amount) + ' ' + t.category + ' ' + String(t.date).slice(5) + (t.acct ? ' ' + t.acct : '') + '\n'; if ((text + line).length > 950) { text += '…'; break; } text += line; }
   }
   text = text.slice(0, 1000);
   if (!navigator.onLine) { showToast('ตอนนี้ไม่มีอินเทอร์เน็ต ลองส่งใหม่ภายหลัง', 3500); return; }
@@ -3475,6 +3522,38 @@ async function chkSend() {
     showToast(res.status === 429 ? 'ส่งบ่อยเกินไป รอสักครู่แล้วลองใหม่' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง', 3500);
   } catch (e) { showToast((e && e.name === 'AbortError') ? 'ใช้เวลานานเกินไป ลองใหม่อีกครั้ง' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง', 3500); }
   clearTimeout(timer); chkSending = false; btn.disabled = false; btn.textContent = '📨 ส่งรายงาน';
+}
+
+/* ---------- assign an account to old transactions that have none (so per-account balances add up) ---------- */
+function unassignedTx() { return transactions.filter(t => !t.acct); }
+function openAssign() { closeSettings(); renderAssign(); document.getElementById('assignOverlay').classList.add('show'); const sh = document.querySelector('#assignOverlay .sheet'); if (sh) sh.scrollTop = 0; }
+function closeAssign() { document.getElementById('assignOverlay').classList.remove('show'); }
+async function assignSet(id, acct) {
+  const t = transactions.find(x => x.id === id); if (!t || !acct) return;
+  t.acct = acct; try { localStorage.setItem(ACCT_LAST_KEY, acct); } catch (e) {}
+  await saveTransactions(); renderAssign(); render();
+}
+async function assignAll(acct) {
+  const list = unassignedTx(); if (!list.length || !acct) return;
+  list.forEach(t => { t.acct = acct; });
+  try { localStorage.setItem(ACCT_LAST_KEY, acct); } catch (e) {}
+  await saveTransactions(); renderAssign(); render(); showToast('ใส่บัญชี "' + acct + '" ให้ ' + list.length + ' รายการแล้ว', 3500);
+}
+function renderAssign() {
+  const body = document.getElementById('asgBody'); if (!body) return;
+  const names = acctChoices();
+  const list = unassignedTx().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!names.length) { body.innerHTML = '<div class="bk-sub">ยังไม่มีบัญชีให้เลือก เพิ่มที่ "บัญชี / ธนาคาร" ก่อน</div>'; return; }
+  if (!list.length) { body.innerHTML = '<div class="chk-big chk-ok">✓ เรียบร้อย</div><div class="bk-sub">ทุกรายการมีบัญชีครบแล้ว</div>'; return; }
+  const chips = cb => names.map(n => `<button type="button" class="chip" onclick="${cb}">${acctIconHtml(n)} ${escapeHtml(n)}</button>`).join('');
+  let h = `<div class="bk-sub">มี <b>${list.length}</b> รายการที่ยังไม่ได้ผูกบัญชี แตะบัญชีใต้แต่ละรายการเพื่อใส่ หรือใส่ทั้งหมดทีเดียวด้านล่าง</div>`;
+  h += `<div class="asg-bulk"><div class="field-label"><span>ใส่ทุกรายการที่เหลือเป็น:</span></div><div class="asg-chips">` + names.map(n => `<button type="button" class="chip" onclick="assignAll('${n.replace(/'/g, "\\'")}')">${acctIconHtml(n)} ${escapeHtml(n)}</button>`).join('') + `</div></div>`;
+  h += `<div class="field-label"><span>หรือใส่ทีละรายการ</span></div>`;
+  list.slice(0, 100).forEach(t => {
+    h += `<div class="asg-item"><div class="asg-tx"><span>${catIconHtml(t.type, t.category)} ${escapeHtml(t.category)}${t.note ? ' <small>· ' + escapeHtml(t.note.slice(0, 22)) + '</small>' : ''}<br><small>${escapeHtml(thaiDateLabel(t.date))}${t.time ? ' ' + escapeHtml(t.time) : ''}</small></span><b style="color:var(--${txIn(t) ? 'deposit' : 'withdraw'})">${txAmtLabel(t)}</b></div><div class="asg-chips">` + names.map(n => `<button type="button" class="chip" onclick="assignSet('${t.id}','${n.replace(/'/g, "\\'")}')">${acctIconHtml(n)} ${escapeHtml(n)}</button>`).join('') + `</div></div>`;
+  });
+  if (list.length > 100) h += `<div class="bk-sub">…แสดง 100 รายการแรก ใส่แล้วรายการถัดไปจะโผล่มา</div>`;
+  body.innerHTML = h;
 }
 
 /* ---------- Announcement pop-up (dismiss = hidden until 06:00 the next morning) ---------- */
@@ -3897,10 +3976,7 @@ function refreshNotices() {
     html += `<div class="notice recur"><span>🏦 มีรายการโอนรอยืนยัน <b>${bankPending.length}</b> รายการ</span>
       <div class="notice-actions"><button class="go" onclick="openBankNext()">ดู / ยืนยัน</button><button class="later" onclick="dismissBankNotice()">ซ่อน</button></div></div>`;
   }
-  if (chkDue()) {
-    html += `<div class="notice recur"><span>🧮 วันนี้ยังไม่ได้ตรวจยอดเงิน เทียบกับเงินจริงไหม</span>
-      <div class="notice-actions"><button class="go" onclick="openCheck()">ตรวจเลย</button><button class="later" onclick="dismissChkNotice()">ไว้ทีหลัง</button></div></div>`;
-  }
+  // (removed daily "ตรวจยอด" home banner — the ตรวจยอดเงิน button lives in Settings now)
   const bk = backupReminderState();
   if (bk) {
     const msg = bk.kind === 'old'
@@ -3970,7 +4046,6 @@ function ntfPlain(h) { const d = document.createElement('div'); d.innerHTML = h;
 function ntfScan() {
   if (!ntfReady() || pushOn) return;   // the worker sends the timed reminders when push is connected
   try { const due = getDueRecurring(); if (due.length) notify('recur', '🔁 มีรายการประจำถึงกำหนด', due.length + ' รายการยังไม่ได้บันทึก แตะเพื่อเปิดแอป'); } catch (e) {}
-  try { if (chkDue()) notify('check', '🧮 วันนี้ยังไม่ได้ตรวจยอดเงิน', 'เทียบยอดในแอปกับเงินจริงวันนี้หน่อยไหม'); } catch (e) {}
   try { const bk = backupReminderState(); if (bk) notify('backup', '💾 ถึงเวลาสำรองข้อมูล', bk.kind === 'old' ? 'ไม่ได้สำรองข้อมูลมา ' + bk.days + ' วันแล้ว' : 'ยังไม่เคยสำรองข้อมูลเลย', 'w' + Math.floor(Date.now() / 6048e5)); } catch (e) {}
   try {
     const hm = nowHM(), t = todayStr();
@@ -6176,6 +6251,12 @@ async function shareYearImg() {
 /* ----- What's new (release notes) ----- */
 // Newest first. Every new release: add a new entry at the TOP and bump APP_VERSION_LABEL + sw.js.
 const RELEASE_NOTES = [
+  { ver: 'V2.6', date: '2026-12-11', items: [
+    { e: '🏦', t: 'ตรวจยอดเงินแยกทีละบัญชี', d: 'หน้าตรวจยอดเปลี่ยนเป็นกรอกเงินจริงแยกแต่ละบัญชี แอปจะบอกเลยว่าบัญชีไหนต่างเท่าไร แล้วปรับเฉพาะบัญชีนั้น ไม่ต้องไล่หาทั้งก้อนอีก' },
+    { e: '🔗', t: 'ทุกรายการต้องผูกบัญชี', d: 'จด/รับเงินต้องเลือกบัญชีหรือช่องทางทุกครั้ง (เด้งบัญชีล่าสุดให้อัตโนมัติ) + มีเมนู "ผูกบัญชีให้รายการเก่า" ในตั้งค่า — เงินแต่ละบัญชีจะตรงกันเอง ไม่ต้องมาปรับยอดบ่อยๆ' },
+    { e: '🏷️', t: 'เลือกหมวดใหญ่ง่ายขึ้น', d: 'ช่อง "หมวดใหญ่" ในหน้าจัดการหมวดหมู่ เปลี่ยนเป็นแตะเลือกจากรายการได้เลย (เดิมต้องพิมพ์เอง) หรือเลือก "เพิ่มหมวดใหญ่ใหม่" เพื่อตั้งชื่อเอง' },
+    { e: '🎄', t: 'ธีมคริสต์มาส', d: 'หิมะตก ของประดับ ต้นสนและตุ๊กตาหิมะต้อนรับเทศกาล (เปิด/ปิดเองได้ในหน้า "ตกแต่ง" ขึ้นอัตโนมัติช่วง 15 ธ.ค.–1 ม.ค.)' }
+  ] },
   { ver: 'V2.5', date: '2026-12-07', items: [
     { e: '🎯', t: 'เลือกหมวดที่ไม่นับในงบรวม', d: 'ในหน้าตั้งงบ ติ๊กหมวดที่ไม่อยากให้นับใน "งบรวมทุกหมวด" ได้ (เช่น ที่พัก จ่ายหนี้) จ่ายบิลก้อนใหญ่แล้วงบรวมจะไม่พุ่งเกิน — หมวดที่ติ๊กยังนับในงบของหมวดเองปกติ' },
     { e: '🧾', t: 'สแกนสลิปเสถียรขึ้น', d: 'อ่านนิ่งขึ้น ลองซ้ำเองเมื่อระบบไม่ว่าง และถ้าอ่านไม่เจอตัวเลขจะบอกให้กรอกเอง ไม่เปิดหน้าเปล่าเงียบๆ' },
@@ -6974,7 +7055,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261207101000';
+const PAGE_BUILD = '20261211062000';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7074,6 +7155,115 @@ function viewPrevMonthSummary(y, mIdx) {
 }
 
 
+/* ---------- Christmas theme: falling snow + candy ribbon + red FAB + a snow drift along the bottom.
+   The drift's top edge was traced from the design (xfrac across the screen, y in FAB-radius units).
+   Auto-on 15 Dec – 1 Jan; the user can force it on/off in Settings ▸ ตกแต่ง. Decorative only, pointer-events:none. ---------- */
+const XMAS_KEY = 'xmasTheme';   // 'auto' | 'on' | 'off'
+const XMAS_PTS = [[0,-1.789],[0.0185,-1.528],[0.0371,-1.412],[0.0556,-1.334],[0.0741,-1.276],[0.0927,-1.228],[0.1112,-1.189],[0.1297,-1.15],[0.1483,-1.112],[0.1668,-1.053],[0.1854,-1.015],[0.2039,-0.995],[0.2224,-0.957],[0.241,-0.908],[0.2595,-0.84],[0.278,-0.821],[0.2966,-0.821],[0.3151,-0.792],[0.3336,-0.763],[0.3522,-0.724],[0.3707,-0.676],[0.3892,-0.637],[0.4078,-0.608],[0.4263,-0.589],[0.5755,-0.647],[0.5941,-0.705],[0.6126,-0.714],[0.6311,-0.714],[0.6497,-0.734],[0.6682,-0.763],[0.6867,-0.792],[0.7053,-0.821],[0.7238,-0.84],[0.7424,-0.879],[0.7609,-0.898],[0.7794,-0.957],[0.798,-1.015],[0.8165,-1.092],[0.835,-1.15],[0.8536,-1.218],[0.8721,-1.296],[0.8906,-1.383],[0.9092,-1.489],[0.9277,-1.605],[0.9462,-1.722],[0.9648,-1.906],[0.9833,-2.061]];
+function xmasPref() { try { return localStorage.getItem(XMAS_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+function xmasInSeason() { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 15) || (m === 1 && day === 1); }
+function xmasActive() { const p = xmasPref(); return p === 'on' || (p !== 'off' && xmasInSeason()); }
+function xmasEnsureCss() {
+  if (document.getElementById('xmasCss')) return;
+  const s = document.createElement('style'); s.id = 'xmasCss';
+  s.textContent = '#xmasRibbon{position:fixed;top:0;left:0;right:0;height:5px;z-index:61;pointer-events:none;background:repeating-linear-gradient(90deg,#c0392b 0 14px,#1e8449 14px 28px)}'
+    + '#xmasSnow{position:fixed;inset:0;z-index:48;pointer-events:none;overflow:hidden}'
+    + '#xmasSnow i{position:absolute;top:-8%;color:#fff;opacity:.85;text-shadow:0 0 3px rgba(120,160,200,.6);animation:xflake linear infinite}'
+    + '@keyframes xflake{0%{transform:translateY(-12vh) translateX(0)}100%{transform:translateY(112vh) translateX(var(--dx,10px))}}'
+    + '#xmasDrift{position:fixed;inset:0;z-index:39;pointer-events:none;filter:drop-shadow(0 -2px 3px rgba(150,170,195,.3))}'
+    + '#xmasGarland{position:fixed;top:5px;left:0;right:0;height:38px;z-index:49;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start;padding:0 6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}'
+    + '#xmasGarland span{display:block;width:22px;height:36px}'
+    + 'body.xmas-busy #xmasRibbon,body.xmas-busy #xmasGarland,body.xmas-busy #xmasSnow,body.xmas-busy #xmasDrift,body.xmas-busy #xmasCap,body.xmas-busy #xmasTree,body.xmas-busy #xmasSnowman{display:none!important}'
+    + 'body.xmas-on #bfab{background:#c0392b!important}'
+    + '@media (prefers-reduced-motion:reduce){#xmasSnow i{display:none}}';
+  document.head.appendChild(s);
+}
+function buildXmasDrift() {
+  const svg = document.getElementById('xmasDrift'), fab = document.getElementById('bfab');
+  if (!svg || !fab) return;
+  const rc = fab.getBoundingClientRect(); if (!rc.width) return;
+  const SW = window.innerWidth, SH = window.innerHeight, fcy = rc.top + rc.height / 2, rad = rc.width / 2;
+  const P = XMAS_PTS.map(a => [+(a[0] * SW).toFixed(1), +(fcy + a[1] * rad).toFixed(1)]);
+  const edge = 'M0,' + P[0][1] + ' ' + P.map(p => 'L' + p[0] + ',' + p[1]).join(' ') + ' L' + SW + ',' + P[P.length - 1][1];
+  svg.innerHTML = '<svg viewBox="0 0 ' + SW + ' ' + SH + '" width="100%" height="100%" preserveAspectRatio="none">'
+    + '<path d="' + edge + ' L' + SW + ',' + SH + ' L0,' + SH + ' Z" fill="#fff" opacity="0.97"/>'
+    + '<path d="' + edge + '" fill="none" stroke="#e3edf6" stroke-width="2.5"/></svg>';
+  // snow cap sitting on top of the + button
+  const cap = document.getElementById('xmasCap');
+  if (cap) {
+    const cw = rc.width * 1.08, ch = rc.height * 0.5;
+    cap.style.cssText = 'position:fixed;z-index:41;pointer-events:none;left:' + (rc.left + rc.width / 2 - cw / 2) + 'px;top:' + (rc.top - 6) + 'px;width:' + cw + 'px;height:' + ch + 'px;filter:drop-shadow(0 2px 2px rgba(150,170,195,.35))';
+    cap.innerHTML = '<svg viewBox="0 0 64 30" width="100%" height="100%" preserveAspectRatio="none"><path d="M6,26 C2,10 12,3 20,3 C26,-1 40,-1 46,4 C54,4 63,11 58,26 C52,21 46,27 40,24 C34,21 30,27 23,24 C17,21 12,29 6,26 Z" fill="#fff" stroke="#e3edf6" stroke-width="1.2"/></svg>';
+  }
+  // seat the tree (left) and snowman (right) ON the snow surface
+  const surfAt = xx => { for (let i = 1; i < P.length; i++) { if (P[i][0] >= xx) { const a = P[i - 1], b = P[i], t = (xx - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * t; } } return P[P.length - 1][1]; };
+  const seat = (el, x, w, h, sink) => { if (!el) return; const sy = surfAt(x + w / 2); el.style.cssText = 'position:fixed;z-index:41;pointer-events:none;width:' + w + 'px;height:' + h + 'px;left:' + x + 'px;top:' + (sy - h + sink) + 'px;filter:drop-shadow(0 2px 3px rgba(120,150,185,.35))'; };
+  seat(document.getElementById('xmasTree'), 12, 42, 60, 10);
+  seat(document.getElementById('xmasSnowman'), SW - 50, 36, 54, 9);
+}
+const XMAS_SNOWMAN = '<svg viewBox="0 0 40 62" width="100%" height="100%"><ellipse cx="20" cy="59" rx="13" ry="3" fill="rgba(120,150,185,.25)"/><circle cx="20" cy="45" r="13" fill="#fff" stroke="#e3edf6" stroke-width="1"/><circle cx="20" cy="25" r="9.5" fill="#fff" stroke="#e3edf6" stroke-width="1"/><path d="M8,44 q-5,-3 -7,1 q5,1 7,3" fill="#fff" stroke="#e3edf6" stroke-width="1"/><path d="M32,44 q5,-3 7,1 q-5,1 -7,3" fill="#fff" stroke="#e3edf6" stroke-width="1"/><circle cx="16.4" cy="23.5" r="1.4" fill="#333"/><circle cx="23.6" cy="23.5" r="1.4" fill="#333"/><path d="M20,26 L28,28 L20,29.5 Z" fill="#e67e22"/><circle cx="20" cy="41" r="1.3" fill="#333"/><circle cx="20" cy="47" r="1.3" fill="#333"/><path d="M11,32 Q20,36 29,32 L29,35 Q20,39 11,35 Z" fill="#c0392b"/><path d="M28,34 L31,44 L27,44 Z" fill="#c0392b"/><rect x="12" y="10" width="16" height="4" rx="1.5" fill="#1e6b3a"/><rect x="14.5" y="1" width="11" height="10" rx="1.5" fill="#1e6b3a"/><rect x="14.5" y="7.5" width="11" height="2.5" fill="#c0392b"/></svg>';
+const XMAS_TREE = '<svg viewBox="0 0 44 64" width="100%" height="100%"><ellipse cx="22" cy="61" rx="13" ry="3" fill="rgba(120,150,185,.25)"/><rect x="19" y="52" width="6" height="9" rx="1" fill="#8a5a2b"/><polygon points="22,4 35,25 9,25" fill="#1e6b3a"/><polygon points="22,15 40,40 4,40" fill="#1e7c3a"/><polygon points="22,27 43,55 1,55" fill="#1e6b3a"/><path d="M9,25 Q22,21 35,25" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M5,40 Q22,35 39,40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M2,55 Q22,49 42,55" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M22,2 l1.6,3.2 3.4,.5 -2.5,2.4 .6,3.4 -3.1,-1.6 -3.1,1.6 .6,-3.4 -2.5,-2.4 3.4,-.5 z" fill="#f1c40f"/><circle cx="15" cy="34" r="2" fill="#c0392b"/><circle cx="29" cy="47" r="2.2" fill="#e74c3c"/><circle cx="18" cy="49" r="2" fill="#f1c40f"/></svg>';
+function xmasBauble(c) { return '<svg viewBox="0 0 24 36" width="100%" height="100%"><line x1="12" y1="0" x2="12" y2="10" stroke="#b9962f" stroke-width="1.4"/><rect x="9.5" y="8" width="5" height="4" rx="1" fill="#c9a227"/><circle cx="12" cy="24" r="10" fill="' + c + '"/><path d="M12,14 a10,10 0 0 1 0,20 z" fill="rgba(0,0,0,.08)"/><ellipse cx="8.4" cy="20" rx="2.4" ry="3.6" fill="rgba(255,255,255,.5)"/><path d="M3,24 q9,4 18,0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/></svg>'; }
+const XMAS_STOCKING = '<svg viewBox="0 0 24 36" width="100%" height="100%"><line x1="8.5" y1="0" x2="8.5" y2="8" stroke="#b9962f" stroke-width="1.4"/><path d="M7,12 h7 v9 q0,2 2,2.4 l2,.6 q4,1 4,5 t-4,5 h-9 q-3,0 -3,-3 z" fill="#c0392b"/><rect x="5.3" y="8" width="11.4" height="5" rx="1.6" fill="#fff"/><circle cx="20.5" cy="30" r="2.3" fill="#fff"/><path d="M7,30 h8" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/></svg>';
+const XMAS_CANE = '<svg viewBox="0 0 24 36" width="100%" height="100%"><path d="M9,35 V15 a6.5,6.5 0 0 1 13,0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M9,35 V15 a6.5,6.5 0 0 1 13,0" fill="none" stroke="#e74c3c" stroke-width="6" stroke-linecap="butt" stroke-dasharray="3.4 4.6"/></svg>';
+function buildXmasGarland() {
+  const g = document.getElementById('xmasGarland'); if (!g) return;
+  const cols = ['#e74c3c', '#f1c40f', '#2e8b57', '#3498db'];
+  const n = Math.max(7, Math.min(13, Math.round(window.innerWidth / 46)));
+  let bi = 0, out = '';
+  for (let i = 0; i < n; i++) {
+    const k = i % 3, inner = k === 0 ? xmasBauble(cols[bi++ % cols.length]) : k === 1 ? XMAS_STOCKING : XMAS_CANE;
+    out += '<span style="transform:translateY(' + (i % 2 ? 5 : 0) + 'px)">' + inner + '</span>';
+  }
+  g.innerHTML = out;
+}
+function applyXmas() {
+  if (!xmasActive()) { removeXmas(); return; }
+  xmasEnsureCss();
+  document.body.classList.add('xmas-on');
+  if (!document.getElementById('xmasRibbon')) { const r = document.createElement('div'); r.id = 'xmasRibbon'; document.body.appendChild(r); }
+  if (!document.getElementById('xmasGarland')) { const g = document.createElement('div'); g.id = 'xmasGarland'; document.body.appendChild(g); }
+  buildXmasGarland();
+  if (!document.getElementById('xmasSnow')) {
+    const snow = document.createElement('div'); snow.id = 'xmasSnow';
+    let h = '';
+    for (let i = 0; i < 30; i++) {
+      const sz = 10 + Math.random() * 12, dur = 14 + Math.random() * 16, delay = -(Math.random() * 30).toFixed(2), left = (Math.random() * 100).toFixed(1), dx = (Math.random() * 40 - 20).toFixed(0);
+      h += '<i style="left:' + left + '%;font-size:' + sz + 'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's;--dx:' + dx + 'px">❄</i>';
+    }
+    snow.innerHTML = h; document.body.appendChild(snow);
+  }
+  if (!document.getElementById('xmasDrift')) { const d = document.createElement('div'); d.id = 'xmasDrift'; document.body.appendChild(d); }
+  if (!document.getElementById('xmasCap')) { const c = document.createElement('div'); c.id = 'xmasCap'; document.body.appendChild(c); }
+  if (!document.getElementById('xmasSnowman')) { const m = document.createElement('div'); m.id = 'xmasSnowman'; m.style.cssText = 'position:fixed;z-index:41;pointer-events:none'; m.innerHTML = XMAS_SNOWMAN; document.body.appendChild(m); }
+  if (!document.getElementById('xmasTree')) { const t = document.createElement('div'); t.id = 'xmasTree'; t.style.cssText = 'position:fixed;z-index:41;pointer-events:none'; t.innerHTML = XMAS_TREE; document.body.appendChild(t); }
+  buildXmasDrift();
+  xmasObserve(); xmasSyncBusy();
+}
+function removeXmas() {
+  document.body.classList.remove('xmas-on', 'xmas-busy');
+  if (_xmasObs) { _xmasObs.disconnect(); _xmasObs = null; }
+  ['xmasRibbon', 'xmasGarland', 'xmasSnow', 'xmasDrift', 'xmasCap', 'xmasSnowman', 'xmasTree'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+}
+function renderXmasToggle() {
+  const el = document.getElementById('xmasSub'); if (!el) return;
+  const p = xmasPref();
+  el.textContent = p === 'on' ? 'เปิดตลอด (แตะเพื่อเปลี่ยน)'
+    : p === 'off' ? 'ปิด (แตะเพื่อเปลี่ยน)'
+    : 'เปิดอัตโนมัติช่วง 15 ธ.ค.–1 ม.ค.' + (xmasInSeason() ? ' · กำลังแสดง' : '') + ' (แตะเพื่อเปลี่ยน)';
+}
+function cycleXmas() {
+  const order = ['auto', 'on', 'off'], next = order[(order.indexOf(xmasPref()) + 1) % 3];
+  try { localStorage.setItem(XMAS_KEY, next); } catch (e) {}
+  applyXmas(); renderXmasToggle();
+  showToast(next === 'off' ? 'ปิดธีมคริสต์มาสแล้ว' : next === 'on' ? 'เปิดธีมคริสต์มาสตลอด' : 'ธีมคริสต์มาส: อัตโนมัติช่วงเทศกาล');
+}
+let _xmasRz; window.addEventListener('resize', () => { clearTimeout(_xmasRz); _xmasRz = setTimeout(() => { if (document.getElementById('xmasDrift')) { buildXmasDrift(); buildXmasGarland(); } }, 200); });
+// hide the whole theme while any sheet/overlay is open (so it never clutters data entry), bring it back on close
+function xmasSyncBusy() { document.body.classList.toggle('xmas-busy', !!document.querySelector('.overlay.show')); }
+let _xmasObs;
+function xmasObserve() { if (_xmasObs) return; _xmasObs = new MutationObserver(xmasSyncBusy); _xmasObs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
+
 document.querySelectorAll('.version-tag').forEach(el => { el.textContent = APP_VERSION_LABEL; });
 loadExtras();
 loadAccts(); loadProfile(); applyProfile();
@@ -7085,6 +7275,7 @@ setTimeout(handleSharedSlip, 1400);
 setTimeout(checkWhatsNew, 900);
 updateMonthSummaryButtonVisibility();
 checkNewMonthBanner();
+setTimeout(applyXmas, 600);
 
 
 /* ---- Android back button: close the top pop-up first, then ask before leaving ---- */
