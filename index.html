@@ -3558,7 +3558,7 @@ function renderAssign() {
 
 /* ---------- Announcement pop-up (dismiss = hidden until 06:00 the next morning) ---------- */
 const ANNOUNCEMENT = {
-  id: 'balance-mismatch-2026-11', active: true, title: '📢 ประกาศ',
+  id: 'balance-mismatch-2026-11', active: false, title: '📢 ประกาศ',
   text: 'ตอนนี้เรากำลังตรวจสอบปัญหา <b>ยอดในแอปไม่ตรงกับเงินจริง</b> ประมาณ 1–2 สัปดาห์ ระหว่างนี้ใช้งานได้ตามปกติ แต่ขอให้ <b>ตรวจยอดทุกวัน</b> (ตั้งค่า › ตรวจยอดเงิน) หรือใช้แอปอื่นไปก่อนก็ได้ ขออภัยในความไม่สะดวกครับ 🙏'
 };
 const ANN_KEY = 'annSeen';
@@ -7055,7 +7055,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261211062000';
+const PAGE_BUILD = '20261211063000';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
