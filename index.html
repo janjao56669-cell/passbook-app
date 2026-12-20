@@ -664,6 +664,11 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .style-opt .pv { width: 52px; height: 52px; flex: none; border-radius: 50%; }
   .style-opt .pvb { width: 52px; height: 52px; flex: none; display: flex; align-items: flex-end; gap: 4px; }
   .style-opt .pvb i { flex: 1; border-radius: 3px 3px 0 0; }
+  .style-opt .pvl { width: 52px; height: 52px; flex: none; }
+  .ln-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-soft); margin-top: 3px; padding: 0 2px; }
+  .ln-x .old { opacity: 0.4; }
+  .ln-x .cur { font-weight: 800; color: var(--ink); }
+  .ln-left { flex: 0 0 150px; width: 150px; }
   .scan-banner { background: #FFF6DE; border: 1px solid var(--brass-light); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #6B5217; margin-bottom: 10px; }
   .scan-type-toggle { display: flex; gap: 8px; margin-top: 8px; }
   .scan-type-btn { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--ink-soft); }
@@ -865,6 +870,10 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .ntf-status.on { background: rgba(31,107,61,0.10); color: var(--deposit); } .ntf-status.bad { background: rgba(176,58,46,0.09); color: var(--withdraw); }
   #ntfBody.off { opacity: .45; pointer-events: none; }
   .add-opt.xfer { background: #4B5D7A; }
+  .add-div { text-align: center; font-size: 12px; color: var(--ink-soft); margin: 2px 0 10px; letter-spacing: 0.5px; }
+  .add-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  .add-grid .add-opt { margin-bottom: 0; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5px; padding: 13px 6px; font-size: 13px; }
+  .add-grid .add-opt .e { font-size: 24px; }
   .xf-row { display: flex; align-items: center; gap: 8px; } .xf-row select { flex: 1; min-width: 0; }
   .xf-arrow { text-align: center; font-size: 20px; color: var(--ink-soft); margin: 4px 0; }
   .xf-sel { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-family: inherit; font-size: 16px; color: var(--ink); }
@@ -925,6 +934,14 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .bk-in { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff; } .bk-fl { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .bk-fl > span { flex: 0 0 38%; font-size: 13.5px; }
   .hc-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(184,146,47,.10); border: 1px dashed var(--line); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
   .hc-more b { color: var(--withdraw); }
+  .bkhc-tot { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0 8px; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+  .bkhc-tot b { font-size: 20px; font-weight: 800; font-family: 'Noto Serif Thai', serif; }
+  .bkhc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .bkhc-tile { background: #FFFDF8; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 10px 11px; cursor: pointer; min-width: 0; }
+  .bkhc-ic { font-size: 17px; }
+  .bkhc-nm { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bkhc-bal { font-weight: 800; font-size: 18px; font-family: 'Noto Serif Thai', serif; margin-top: 1px; letter-spacing: -0.3px; }
+  .bkhc-sub { font-size: 10.5px; color: var(--ink-soft); opacity: 0.8; margin-top: 2px; }
   .ba-sec { margin-top: 12px; } .ba-sec h4 { margin: 0 0 4px; font-size: 14.5px; display: flex; justify-content: space-between; }
   .ba-sec h4 em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--withdraw); }
   .ba-row { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; } .ba-row .top { display: flex; justify-content: space-between; gap: 8px; }
@@ -1143,11 +1160,14 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   <div class="sheet">
     <div class="sheet-title" style="text-align:center;">จะบันทึกอะไร?</div>
     <button type="button" class="add-opt out" onclick="closeAddMenu();openSheet('out')"><span class="e">➖</span><span>รายจ่าย<small>ซื้อของ จ่ายค่าใช้จ่าย</small></span></button>
-    <button type="button" class="add-opt in" onclick="closeAddMenu();openSheet('out', { refund: true })"><span class="e">↩️</span><span>ได้เงินคืน<small>หักรายจ่ายเดิม ไม่นับเป็นรายรับ</small></span></button>
     <button type="button" class="add-opt in" onclick="closeAddMenu();openSheet('in')"><span class="e">➕</span><span>รายรับ<small>ได้เงินเข้ามา</small></span></button>
     <button type="button" class="add-opt scan" onclick="closeAddMenu();document.getElementById('slipInput').click()"><span class="e">📷</span><span>สแกนสลิป<small>ถ่ายรูป หรือเลือกจากแกลเลอรี</small></span></button>
-    <button type="button" class="add-opt recv" onclick="closeAddMenu();openReceivableSheet()"><span class="e">💰</span><span>เพิ่มยอดค้างรับ<small>ลูกค้ายังไม่จ่าย</small></span></button>
-    <button type="button" class="add-opt xfer" onclick="closeAddMenu();openXfer()"><span class="e">⇄</span><span>โอนย้ายระหว่างบัญชี<small>ย้ายเงินของตัวเอง ยอดรวมไม่เปลี่ยน</small></span></button>
+    <div class="add-div">— ทำนานๆ ที —</div>
+    <div class="add-grid">
+      <button type="button" class="add-opt in" onclick="closeAddMenu();openSheet('out', { refund: true })"><span class="e">↩️</span><span>ได้เงินคืน</span></button>
+      <button type="button" class="add-opt recv" onclick="closeAddMenu();openReceivableSheet()"><span class="e">💰</span><span>ค้างรับ</span></button>
+      <button type="button" class="add-opt xfer" onclick="closeAddMenu();openXfer()"><span class="e">⇄</span><span>โอนย้าย</span></button>
+    </div>
     <div class="sheet-actions"><button class="btn-cancel" onclick="closeAddMenu()">ปิด</button></div>
   </div>
 </div>
@@ -1541,6 +1561,9 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
     <input type="text" class="text-input" id="jeName" maxlength="30" placeholder="เช่น ค่าเทอมลูก, ซ่อมรถ" autocomplete="off">
     <div class="field-label"><span>เป้าหมาย (ไม่ใส่ก็ได้)</span></div>
     <input type="text" inputmode="decimal" class="text-input" id="jeGoal" placeholder="เช่น 50000" autocomplete="off">
+    <div class="field-label"><span>เก็บเงินออมนี้ไว้ที่บัญชี (ไม่ใส่ก็ได้)</span></div>
+    <select class="xf-sel" id="jeAcct"></select>
+    <div class="set-note" style="margin:4px 0 0;">ถ้าผูกบัญชีไว้ เวลาโอนเงินออกจากบัญชีนี้จะมีให้ติ๊ก "ลดยอดเงินออม" ด้วย</div>
     <div class="fb-error" id="jeError"></div>
     <div class="sheet-actions">
       <button class="btn-cancel" onclick="closeJarEdit()">ยกเลิก</button>
@@ -1557,6 +1580,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
     <div class="set-note" style="margin:-6px 0 8px;">เลือกรูปแบบกราฟที่แสดงในหน้าหลักและหน้ารายละเอียด</div>
     <button class="style-opt" id="styPie" onclick="setChartStyle('pie')"><span class="pv" style="background: conic-gradient(var(--deposit) 0 40%, var(--withdraw) 40% 100%);"></span><span><b>วงกลม</b><br><small>ดูสัดส่วนเป็นชิ้นๆ</small></span></button>
     <button class="style-opt" id="styBar" onclick="setChartStyle('bar')"><span class="pvb"><i style="height:55%;background:var(--deposit)"></i><i style="height:90%;background:var(--withdraw)"></i><i style="height:35%;background:var(--brass)"></i></span><span><b>แท่ง</b><br><small>เทียบความยาวได้ง่าย</small></span></button>
+    <button class="style-opt" id="styLine" onclick="setChartStyle('line')"><span class="pvl"><svg viewBox="0 0 52 52" width="52" height="52"><polyline points="4,36 18,22 32,28 48,10" fill="none" stroke="#1E6B3E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="4,46 18,40 32,33 48,42" fill="none" stroke="#A13E3E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>เส้น</b><br><small>ดูแนวโน้มรับ-จ่าย 6 เดือน</small></span></button>
     <div class="sheet-actions"><button class="btn-cancel" style="width:100%;" onclick="closeDecor()">ปิด</button></div>
   </div>
 </div>
@@ -1669,8 +1693,8 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
     <div class="set-note"><b>ภาพสรุป</b> เป็นรูปเดียวมีตารางรายเดือน กราฟ และยอดรวม ส่งต่อให้คนอื่นดูได้เลย (เช่น ทาง LINE)<br><b>ไฟล์ Excel</b> สำหรับเปิดแก้หรือคำนวณต่อ ข้อมูลไม่ออกจากเครื่องของคุณ</div>
     <div class="fb-error" id="reportError"></div>
     <div class="sheet-actions" style="flex-direction:column;">
-      <button class="btn-save in" id="reportImgBtn" onclick="makeYearImage()">🖼️ สร้างภาพสรุป (ส่งต่อได้ง่าย)</button>
-      <button class="btn-cancel" id="reportBtn" onclick="makeYearReport()">📄 ไฟล์ Excel (สำหรับแก้ไขต่อ)</button>
+      <button class="btn-save in" id="reportImgBtn" onclick="armReport('img')">🖼️ สร้างภาพสรุป (ส่งต่อได้ง่าย)</button>
+      <button class="btn-cancel" id="reportBtn" onclick="armReport('xlsx')">📄 ไฟล์ Excel (สำหรับแก้ไขต่อ)</button>
       <button class="btn-cancel" style="background:transparent;" onclick="closeReport()">ปิด</button>
     </div>
   </div>
@@ -1752,6 +1776,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
     <input type="date" class="date-input" id="xfDate">
     <div class="field-label"><span>บันทึกเพิ่มเติม (ไม่ใส่ก็ได้)</span></div>
     <input type="text" class="text-input" id="xfNote" maxlength="200" placeholder="เช่น ถอนเงินสด, เติมทรูมันนี่">
+    <div id="xfJars"></div>
     <div class="xf-err" id="xfErr"></div>
     <div class="sheet-actions">
       <button class="btn-cancel" onclick="closeXfer()">ยกเลิก</button>
@@ -1948,7 +1973,7 @@ const CAT_TRASH_KEY = 'categoryTrash';
 const CUSTOM_EMOJI_KEY = 'customEmojis';
 const TEXT_SIZE_KEY = 'uiTextSize';
 const LAST_BACKUP_KEY = 'lastBackupAt';
-const APP_VERSION_LABEL = 'V2.6';
+const APP_VERSION_LABEL = 'V2.7';
 const TEXT_ZOOMS = { normal: 1, large: 1.12, xlarge: 1.24 };
 let customEmojis = [];
 
@@ -3319,7 +3344,10 @@ function sanitizeAccts(o) {
   const okName = n => presetNames.includes(n) || custom.includes(n);
   const open = {}, budget = {};
   [['open', open, true], ['budget', budget, false]].forEach(([key, tgt, neg]) => { const src = o && o[key]; if (src && typeof src === 'object') Object.keys(src).slice(0, 80).forEach(k => { const n = cleanAcctName(k), v = Number(src[k]); if (n && okName(n) && isFinite(v) && Math.abs(v) < 1e12 && (neg || v > 0) && v !== 0) tgt[n] = Math.round(v * 100) / 100; }); });
-  return { on, custom, icons, open, budget };
+  const openSet = {};
+  if (o && o.openSet && typeof o.openSet === 'object') Object.keys(o.openSet).slice(0, 120).forEach(k => { const n = cleanAcctName(k); if (n && okName(n) && o.openSet[k]) openSet[n] = true; });
+  else Object.keys(open).forEach(n => { openSet[n] = true; });   // migrate older data: an existing opening balance counts as already set/locked
+  return { on, custom, icons, open, budget, openSet };
 }
 function loadAccts() { try { acctData = sanitizeAccts(JSON.parse(localStorage.getItem(ACCT_KEY) || 'null')); } catch (e) { acctData = sanitizeAccts(null); } }
 function saveAccts() { try { localStorage.setItem(ACCT_KEY, JSON.stringify(acctData)); } catch (e) { showToast('บันทึกบัญชีไม่ได้ (พื้นที่เครื่องเต็ม?)'); } }
@@ -3389,7 +3417,7 @@ function addAcctFromManage() {
   if (acctData.custom.length >= 30) { showToast('เพิ่มได้สูงสุด 30 บัญชี'); return; }
   acctData.custom.push(n); saveAccts(); el.value = ''; renderAcctManage(); showToast('เพิ่มบัญชีแล้ว');
 }
-function delAcctCustom(i) { const n = acctData.custom[i]; acctData.custom.splice(i, 1); if (n && acctData.icons) delete acctData.icons[n]; if (n) { if (acctData.open) delete acctData.open[n]; if (acctData.budget) delete acctData.budget[n]; } saveAccts(); renderAcctManage(); }
+function delAcctCustom(i) { const n = acctData.custom[i]; acctData.custom.splice(i, 1); if (n && acctData.icons) delete acctData.icons[n]; if (n) { if (acctData.open) delete acctData.open[n]; if (acctData.budget) delete acctData.budget[n]; if (acctData.openSet) delete acctData.openSet[n]; } saveAccts(); renderAcctManage(); }
 
 /* ---------- Balance check (compare app total with the real money) ---------- */
 const CHK_KEY = 'balanceChecks', CHK_DAY_KEY = 'chkPromptDay';
@@ -3636,7 +3664,36 @@ function openXfer(from, id) {
   document.getElementById('xfDate').value = x ? x.date : todayStr();
   document.getElementById('xfNote').value = x ? x.note : '';
   document.getElementById('xfErr').textContent = '';
+  document.getElementById('xfFrom').onchange = xfRenderJars;
+  document.getElementById('xfTo').onchange = xfRenderJars;
+  xfRenderJars();
   document.getElementById('xferOverlay').classList.add('show');
+}
+function xfRenderJars() {   // offer to also move a linked savings jar (new transfers only)
+  const box = document.getElementById('xfJars'); if (!box) return;
+  box.innerHTML = '';
+  if (xfEditId) return;
+  const from = document.getElementById('xfFrom').value, to = document.getElementById('xfTo').value;
+  let h = '';
+  savings.jars.forEach(j => {
+    if (!j.acct) return;
+    if (j.acct === from) h += xfJarRow(j, 'wd', 'ลดยอดเงินออม 🐷 "' + escapeHtml(j.name) + '" ตามจำนวนที่โอนออก');
+    if (j.acct === to) h += xfJarRow(j, 'dep', 'เพิ่มยอดเงินออม 🐷 "' + escapeHtml(j.name) + '" ตามจำนวนที่โอนเข้า');
+  });
+  box.innerHTML = h;
+}
+function xfJarRow(j, dir, label) {
+  return `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.5;"><input type="checkbox" class="xfjar" data-jar="${j.id}" data-dir="${dir}" checked style="margin-top:3px;flex:0 0 auto;"><span>${label}</span></label>`;
+}
+function xfApplyJars(amount, date) {   // create matching savings moves for ticked linked jars
+  const boxes = document.querySelectorAll('#xfJars .xfjar:checked');
+  if (!boxes.length) return;
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayStr();
+  boxes.forEach(b => {
+    const jid = b.dataset.jar; if (!savings.jars.some(j => j.id === jid)) return;
+    savings.moves.push({ id: 'mv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), jarId: jid, type: b.dataset.dir === 'dep' ? 'dep' : 'wd', amount, date: d, note: 'โอนเงิน', createdAt: Date.now() });
+  });
+  saveSavings();
 }
 function closeXfer() { document.getElementById('xferOverlay').classList.remove('show'); xfEditId = null; xfDelArm = false; }
 function xfAfter(msg) {
@@ -3663,6 +3720,7 @@ function saveXfer() {
   }
   transfers.push({ id: 'x' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), from, to, amount, date, time: date === todayStr() ? nowHM() : '', note, createdAt: Date.now() });
   if (!saveTransfers()) { transfers.pop(); return; }
+  xfApplyJars(amount, date);
   xfAfter('โอน ' + fmt(amount) + ' จาก ' + from + ' ไป ' + to + ' แล้ว');
 }
 function delXfer() {
@@ -3717,12 +3775,17 @@ function renderBank() {
     const mx = Math.max(1, ...ms.map(m => Math.max(m.in, m.out)));
     const cur = bkMonthSum(name, bkMonth), bud = (acctData.budget || {})[name] || 0;
     let h = `<div class="bk-sub">ยอดคงเหลือในบัญชีนี้</div><div class="bk-big" style="color:var(--${x.bal < 0 ? 'withdraw' : 'ink'})">${bkMoney(x.bal)}</div>`;
-    h += `<div class="bk-sub">รับทั้งหมด ${fmt(x.in)} · จ่ายทั้งหมด ${fmt(x.out)}${x.open ? ' · ยอดตั้งต้น ' + bkMoney(x.open) : ''}${(x.xin || x.xout) ? '<br>⇄ โอนเข้า ' + fmt(x.xin || 0) + ' · โอนออก ' + fmt(x.xout || 0) : ''}</div>`;
+    h += `<div class="bk-sub">รับทั้งหมด ${fmt(x.in)} · จ่ายทั้งหมด ${fmt(x.out)}${(x.xin || x.xout) ? '<br>⇄ โอนเข้า ' + fmt(x.xin || 0) + ' · โอนออก ' + fmt(x.xout || 0) : ''}</div>`;
     h += `<div class="field-label" style="margin-top:12px;"><span>กราฟ 6 เดือน (เขียว = รับ แดง = จ่าย) แตะแท่งเพื่อเลือกเดือน</span></div><div class="bk-chart">${ms.map(m => `<div class="bk-col ${m.ym === bkMonth ? 'sel' : ''}" data-ym="${m.ym}"><div class="bk-bars"><i class="in" style="height:${Math.round(m.in / mx * 100)}%"></i><i class="out" style="height:${Math.round(m.out / mx * 100)}%"></i></div>${THAI_MONTHS[+m.ym.slice(5) - 1].slice(0, 3)}${m.ym.slice(2, 4)}</div>`).join('')}</div>`;
     h += `<div class="field-label" style="margin-top:12px;"><span>🎯 งบรายจ่ายต่อเดือนของบัญชีนี้</span></div>`;
     if (bud > 0) { const pct = cur.out / bud * 100; h += `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-top:3px;"><span>${bkYmLabel(bkMonth)}</span><span class="${pct >= 100 ? 'ov' : ''}">${fmt(cur.out)} / ${fmt(bud)}</span></div><div class="bg-bar"><i class="${budgetClass(pct)}" style="width:${Math.min(100, pct)}%"></i></div>`; }
     h += `<div class="bk-fl"><span>ตั้งงบ (บาท/เดือน)</span><input class="bk-in" id="bkBud" inputmode="decimal" placeholder="ไม่ตั้งก็ได้" value="${bud || ''}"></div>`;
-    h += `<div class="bk-fl"><span>ยอดตั้งต้น (ที่มีอยู่ก่อนเริ่มจด)</span><input class="bk-in" id="bkOpen" inputmode="decimal" placeholder="0" value="${x.open || ''}"></div><button class="btn-save in" style="width:100%;margin:2px 0 6px;" id="bkSaveBtn">บันทึกงบ/ยอดตั้งต้น</button>`;
+    const committed = !!(acctData.openSet && acctData.openSet[name]);
+    if (committed) {
+      h += `<div class="hc-mut" style="margin:6px 0;">🔒 ตั้งยอดเริ่มต้นไว้แล้ว · ถ้ายอดเพี้ยนให้แก้ผ่าน ตรวจยอด → ปรับยอด</div><button class="btn-save in" style="width:100%;margin:2px 0 6px;" id="bkSaveBtn">บันทึกงบ</button>`;
+    } else {
+      h += `<div class="bk-fl"><span>ยอดเงินปัจจุบันของบัญชีนี้</span><input class="bk-in" id="bkOpenNow" inputmode="decimal" placeholder="${Math.round(x.bal * 100) / 100}"></div><div class="hc-mut" style="margin:-4px 0 6px;">กรอกยอดเงินที่มีจริงตอนนี้ (ตั้งได้ครั้งเดียวแล้วล็อก · แก้ทีหลังผ่าน ตรวจยอด → ปรับยอด)</div><button class="btn-save in" style="width:100%;margin:2px 0 6px;" id="bkSaveBtn">บันทึกงบ/ตั้งยอดเริ่มต้น</button>`;
+    }
     const list = transactions.filter(t => t.acct === name && String(t.date).slice(0, 7) === bkMonth).sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
     h += `<div class="field-label" style="margin-top:12px;"><span class="manage-cat-link" id="bkPrev">‹ ก่อนหน้า</span><span><b>${bkYmLabel(bkMonth)}</b></span><span class="manage-cat-link" id="bkNext">ถัดไป ›</span></div><div class="bk-sub">รับ ${fmt(cur.in)} · จ่าย ${fmt(cur.out)} · ${list.length} รายการ</div>`;
     const xl = transfers.filter(t => (t.from === name || t.to === name) && String(t.date).slice(0, 7) === bkMonth);
@@ -3740,12 +3803,24 @@ function renderBank() {
   body.querySelectorAll('[data-n]').forEach(e => e.onclick = () => { bkCur = e.dataset.n; bkMonth = todayStr().slice(0, 7); renderBank(); document.querySelector('#bankOverlay .sheet').scrollTop = 0; });
 }
 function bkSave() {
-  const num = id => { const v = String(document.getElementById(id).value || '').replace(/,/g, '').trim(); return v === '' ? 0 : Number(v); };
-  const b = num('bkBud'), o = num('bkOpen');
-  if (!isFinite(b) || !isFinite(o) || b < 0) { showToast('กรอกเป็นตัวเลขให้ถูกต้อง'); return; }
-  acctData.budget = acctData.budget || {}; acctData.open = acctData.open || {};
+  const num = id => { const el = document.getElementById(id); if (!el) return 0; const v = String(el.value || '').replace(/,/g, '').trim(); return v === '' ? 0 : Number(v); };
+  const b = num('bkBud');
+  if (!isFinite(b) || b < 0) { showToast('กรอกงบเป็นตัวเลขให้ถูกต้อง'); return; }
+  acctData.budget = acctData.budget || {}; acctData.open = acctData.open || {}; acctData.openSet = acctData.openSet || {};
+  const oel = document.getElementById('bkOpenNow');   // present only when not yet locked
+  if (oel) {
+    const raw = String(oel.value || '').replace(/,/g, '').trim();
+    if (raw !== '') {
+      const cur = Number(raw);
+      if (!isFinite(cur) || Math.abs(cur) >= 1e12) { showToast('กรอกยอดเงินเป็นตัวเลขให้ถูกต้อง'); return; }
+      const row = bkList().find(r => r.name === bkCur) || { bal: 0, open: 0 };
+      const net = row.bal - row.open;                  // รับ − จ่าย + โอนเข้า − โอนออก (ไม่รวมยอดตั้งต้น)
+      const openVal = Math.round((cur - net) * 100) / 100;   // anchor: ยอดตั้งต้น = ยอดที่กรอก − ยอดจากรายการ → ยอดคงเหลือ = ที่กรอกพอดี
+      if (openVal !== 0) acctData.open[bkCur] = openVal; else delete acctData.open[bkCur];
+      acctData.openSet[bkCur] = true;                  // ล็อก ตั้งได้ครั้งเดียว
+    }
+  }
   if (b > 0) acctData.budget[bkCur] = Math.round(b * 100) / 100; else delete acctData.budget[bkCur];
-  if (o !== 0) acctData.open[bkCur] = Math.round(o * 100) / 100; else delete acctData.open[bkCur];
   saveAccts(); renderBank(); renderHomeCards(); showToast('บันทึกแล้ว');
 }
 
@@ -3758,7 +3833,7 @@ const HOME_CARD_DEFS = [
   ['profit', '💹', 'กำไร/ขาดทุนจากค้างรับ', 'เดือนนี้ได้กำไรหรือขาดทุนเท่าไร'],
   ['banks', '🏦', 'บัญชี/ธนาคาร', 'ยอดเงินแต่ละบัญชี แตะดูกราฟและประวัติ']
 ];
-let homeCards = ['pie'];
+let homeCards = ['pie', 'banks'];
 try { const a = JSON.parse(localStorage.getItem(HOME_CARDS_KEY) || 'null'); if (Array.isArray(a)) homeCards = a.filter((x, i) => HOME_CARD_DEFS.some(d => d[0] === x) && a.indexOf(x) === i); } catch (e) {}
 function sanitizeTx(list) {
   const ok = [];
@@ -3801,7 +3876,7 @@ async function onRestoreFileChosen(input) {
     recurring: Array.isArray(obj.recurring) ? sanitizeRecurring(obj.recurring) : null,   // null = older backup without this data
     budgets: (obj.budgets && typeof obj.budgets === 'object') ? sanitizeBudgets(obj.budgets) : null,
     savings: (obj.savings && typeof obj.savings === 'object') ? sanitizeSavings(obj.savings) : null,
-    chartStyle: obj.chartStyle === 'bar' ? 'bar' : (obj.chartStyle === 'pie' ? 'pie' : null),
+    chartStyle: (obj.chartStyle === 'bar' || obj.chartStyle === 'pie' || obj.chartStyle === 'line') ? obj.chartStyle : null,
     profile: (obj.profile && typeof obj.profile === 'object') ? sanitizeProfile(obj.profile) : null,
     accounts: (obj.accounts && typeof obj.accounts === 'object') ? sanitizeAccts(obj.accounts) : null,
     homeCards: Array.isArray(obj.homeCards) ? obj.homeCards.filter((x, i, a) => typeof x === 'string' && HOME_CARD_DEFS.some(d => d[0] === x) && a.indexOf(x) === i) : null,
@@ -4384,7 +4459,7 @@ function sanitizeSavings(obj) {
     const name = typeof j.name === 'string' ? j.name.trim().slice(0, 30) : '';
     if (!name) return;
     const g = Number(j.goal);
-    out.jars.push({ id: String(j.id), name, goal: (isFinite(g) && g > 0 && g < 1e10) ? Math.round(g * 100) / 100 : null, createdAt: typeof j.createdAt === 'number' ? j.createdAt : Date.now() });
+    out.jars.push({ id: String(j.id), name, goal: (isFinite(g) && g > 0 && g < 1e10) ? Math.round(g * 100) / 100 : null, acct: (typeof j.acct === 'string' && j.acct.trim()) ? j.acct.trim().slice(0, 30) : '', createdAt: typeof j.createdAt === 'number' ? j.createdAt : Date.now() });
     ids.add(String(j.id));
   });
   (Array.isArray(obj.moves) ? obj.moves : []).slice(0, 5000).forEach(m => {
@@ -4400,7 +4475,7 @@ function sanitizeSavings(obj) {
 function loadExtras() {
   try { budgets = sanitizeBudgets(JSON.parse(localStorage.getItem(BUDGET_KEY) || 'null')); } catch (e) { budgets = {}; }
   try { savings = sanitizeSavings(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) { savings = { jars: [], moves: [] }; }
-  try { chartStyle = localStorage.getItem(STYLE_KEY) === 'bar' ? 'bar' : 'pie'; } catch (e) { chartStyle = 'pie'; }
+  try { const s = localStorage.getItem(STYLE_KEY); chartStyle = (s === 'bar' || s === 'line') ? s : 'pie'; } catch (e) { chartStyle = 'pie'; }
 }
 function saveBudgets() { try { localStorage.setItem(BUDGET_KEY, JSON.stringify(budgets)); } catch (e) { showToast('บันทึกงบไม่สำเร็จ'); } }
 function saveSavings() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(savings)); } catch (e) { showToast('บันทึกเงินออมไม่สำเร็จ'); } }
@@ -4568,9 +4643,10 @@ function closeDecor() { document.getElementById('decorOverlay').classList.remove
 function updateDecor() {
   document.getElementById('styPie').classList.toggle('on', chartStyle === 'pie');
   document.getElementById('styBar').classList.toggle('on', chartStyle === 'bar');
+  const sl = document.getElementById('styLine'); if (sl) sl.classList.toggle('on', chartStyle === 'line');
 }
 function setChartStyle(k) {
-  chartStyle = k === 'bar' ? 'bar' : 'pie';
+  chartStyle = (k === 'bar' || k === 'line') ? k : 'pie';
   try { localStorage.setItem(STYLE_KEY, chartStyle); } catch (e) {}
   updateDecor(); render();
   if (document.getElementById('chartOverlay').classList.contains('show')) renderChartDetail();
@@ -4906,6 +4982,8 @@ function openJarEdit(id) {
   document.getElementById('jeTitle').textContent = j ? 'แก้ไขกระปุก' : 'เพิ่มกระปุก';
   document.getElementById('jeName').value = j ? j.name : '';
   document.getElementById('jeGoal').value = j && j.goal ? String(j.goal) : '';
+  const sel = document.getElementById('jeAcct');
+  if (sel) { sel.innerHTML = '<option value="">— ไม่ผูกบัญชี —</option>' + acctChoices().map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join(''); sel.value = j && j.acct ? j.acct : ''; }
   document.getElementById('jeDelete').style.display = j ? 'block' : 'none';
   document.getElementById('jarEditOverlay').classList.add('show');
 }
@@ -4915,8 +4993,9 @@ function saveJar() {
   if (!name) { showJeError('กรุณาใส่ชื่อกระปุก'); return; }
   const gRaw = document.getElementById('jeGoal').value.trim(); let goal = null;
   if (gRaw) { goal = parseMoney(gRaw); if (goal === null) { showJeError('เป้าหมายต้องเป็นตัวเลข'); return; } }
-  if (jeId) { const j = savings.jars.find(x => x.id === jeId); if (j) { j.name = name; j.goal = goal; } }
-  else { if (savings.jars.length >= 20) { showJeError('เพิ่มได้ไม่เกิน 20 กระปุก'); return; } savings.jars.push({ id: 'jar-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, goal, createdAt: Date.now() }); }
+  const acct = (document.getElementById('jeAcct') || {}).value || '';
+  if (jeId) { const j = savings.jars.find(x => x.id === jeId); if (j) { j.name = name; j.goal = goal; j.acct = acct; } }
+  else { if (savings.jars.length >= 20) { showJeError('เพิ่มได้ไม่เกิน 20 กระปุก'); return; } savings.jars.push({ id: 'jar-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, goal, acct, createdAt: Date.now() }); }
   saveSavings(); closeJarEdit(); renderSavings(); showToast('บันทึกกระปุกแล้ว');
 }
 function deleteJar() {
@@ -5832,11 +5911,11 @@ function openReport() {
   const years = reportYearsAvailable();
   if (reportYear == null || !years.includes(reportYear)) reportYear = years[0];
   renderReportOverlay();
-  showReportError('');
+  showReportError(''); repReset();
   document.getElementById('reportOverlay').classList.add('show');
 }
-function closeReport() { document.getElementById('reportOverlay').classList.remove('show'); }
-function setReportYear(y) { reportYear = y; renderReportOverlay(); showReportError(''); }
+function closeReport() { document.getElementById('reportOverlay').classList.remove('show'); repReset(); }
+function setReportYear(y) { reportYear = y; renderReportOverlay(); showReportError(''); repReset(); }
 function showReportError(msg) {
   const box = document.getElementById('reportError');
   box.className = msg ? 'fb-error show' : 'fb-error';
@@ -6199,6 +6278,25 @@ async function drawYearSummaryCanvas(year) {
 
 function showYearImgError(msg) { showReportError(msg); }
 
+let repArm = '', repArmT = null;
+const REP_IMG_LABEL = '🖼️ สร้างภาพสรุป (ส่งต่อได้ง่าย)', REP_XLS_LABEL = '📄 ไฟล์ Excel (สำหรับแก้ไขต่อ)';
+function repReset() {   // clear the "tap again" armed state and restore labels
+  repArm = ''; clearTimeout(repArmT);
+  const a = document.getElementById('reportImgBtn'), b = document.getElementById('reportBtn');
+  if (a && !yearImgBusy) a.textContent = REP_IMG_LABEL;
+  if (b && !reportBusy) b.textContent = REP_XLS_LABEL;
+}
+function armReport(which) {   // #27: require a second tap to confirm, to avoid accidental taps
+  const a = document.getElementById('reportImgBtn'), b = document.getElementById('reportBtn');
+  if (which === 'img') {
+    if (repArm === 'img') { repReset(); return makeYearImage(); }
+    repArm = 'img'; if (a) a.textContent = 'แตะอีกครั้งเพื่อยืนยัน ✓'; if (b) b.textContent = REP_XLS_LABEL;
+  } else {
+    if (repArm === 'xlsx') { repReset(); return makeYearReport(); }
+    repArm = 'xlsx'; if (b) b.textContent = 'แตะอีกครั้งเพื่อยืนยัน ✓'; if (a) a.textContent = REP_IMG_LABEL;
+  }
+  clearTimeout(repArmT); repArmT = setTimeout(repReset, 4000);
+}
 async function makeYearImage() {
   if (yearImgBusy) return;
   yearImgBusy = true;
@@ -6251,6 +6349,14 @@ async function shareYearImg() {
 /* ----- What's new (release notes) ----- */
 // Newest first. Every new release: add a new entry at the TOP and bump APP_VERSION_LABEL + sw.js.
 const RELEASE_NOTES = [
+  { ver: 'V2.7', date: '2026-12-20', items: [
+    { e: '📈', t: 'กราฟเส้นแนวโน้มรับ-จ่าย', d: 'เพิ่มสไตล์กราฟ "เส้น" (เลือกที่หน้าตกแต่ง) เห็นแนวโน้มย้อนหลัง 3 เดือน เดือนนี้เด่น เดือนเก่าจางๆ พร้อมบรรทัด "เหลือ/ขาด" ของเดือนนี้ให้รู้ทันทีว่ารอดไหม' },
+    { e: '🏦', t: 'การ์ดบัญชีโฉมใหม่', d: 'หน้าแรกโชว์การ์ดบัญชีสวยขึ้น เน้น 2 บัญชีที่เงินเยอะสุด (ที่เหลือกด "ดูทั้งหมด") และเห็นยอดรวมทุกบัญชีด้านบน' },
+    { e: '🔒', t: 'ตั้งยอดเงินปัจจุบันครั้งเดียว', d: 'เปิดหน้าบัญชีครั้งแรก กรอกยอดเงินที่มีจริงได้ครั้งเดียวแล้วล็อก จากนั้นยอดจะเปลี่ยนตามรายรับ/รายจ่ายเท่านั้น (ถ้ายอดเพี้ยนแก้ผ่าน ตรวจยอด → ปรับยอด)' },
+    { e: '🐷', t: 'ผูกเงินออมกับบัญชี', d: 'ตั้งได้ว่ากระปุกเงินออมเก็บไว้ที่บัญชีไหน เวลาโอนเงินออกจากบัญชีนั้นจะมีให้ติ๊ก "ลดยอดเงินออม" ด้วย' },
+    { e: '➕', t: 'เมนูบันทึกจัดใหม่', d: 'ปุ่มที่ใช้บ่อย (รายจ่าย/รายรับ/สแกนสลิป) เด่นขึ้น ส่วนที่ใช้นานๆ ที (ได้เงินคืน/ค้างรับ/โอนย้าย) ย่อไว้ด้านล่าง หน้าจอโล่งขึ้น' },
+    { e: '✌️', t: 'รายงานรายปีกันกดพลาด', d: 'ปุ่มสร้างภาพสรุป/ไฟล์ Excel ต้องแตะยืนยันอีกครั้งก่อนทำงาน กันกดโดนไม่ตั้งใจ' }
+  ] },
   { ver: 'V2.6', date: '2026-12-11', items: [
     { e: '🏦', t: 'ตรวจยอดเงินแยกทีละบัญชี', d: 'หน้าตรวจยอดเปลี่ยนเป็นกรอกเงินจริงแยกแต่ละบัญชี แอปจะบอกเลยว่าบัญชีไหนต่างเท่าไร แล้วปรับเฉพาะบัญชีนั้น ไม่ต้องไล่หาทั้งก้อนอีก' },
     { e: '🔗', t: 'ทุกรายการต้องผูกบัญชี', d: 'จด/รับเงินต้องเลือกบัญชีหรือช่องทางทุกครั้ง (เด้งบัญชีล่าสุดให้อัตโนมัติ) + มีเมนู "ผูกบัญชีให้รายการเก่า" ในตั้งค่า — เงินแต่ละบัญชีจะตรงกันเอง ไม่ต้องมาปรับยอดบ่อยๆ' },
@@ -6515,11 +6621,45 @@ function topCategoriesFor(monthTxAll, type, limit) {
   return Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, limit || 3);
 }
 
+function lineLeftHtml() {   // left chart: faint trail of past 5 months + bold selected month (same month as the legend)
+  const mo = [];
+  for (let i = 3; i >= 0; i--) mo.push(new Date(viewYear, viewMonth - i, 1));   // this month + 3 months back
+  const inc = mo.map(() => 0), exp = mo.map(() => 0), idx = {};
+  mo.forEach((d, i) => { idx[d.getFullYear() + '-' + p2(d.getMonth() + 1)] = i; });
+  transactions.forEach(t => { const k = String(t.date).slice(0, 7), i = idx[k]; if (i === undefined) return; if (t.type === 'in') inc[i] += t.amount; else if (t.type === 'out') exp[i] += t.amount; });
+  const W = 155, H = 96, PT = 12, PB = 12, PXL = 8, n = inc.length, cur = n - 1;
+  const max = Math.max(1, ...inc, ...exp) * 1.12;
+  const X = i => (PXL + (W - 2 * PXL) * i / (n - 1)).toFixed(1);
+  const Y = v => (PT + (H - PT - PB) * (1 - v / max)).toFixed(1);
+  const base = (H - PB).toFixed(1);
+  const trail = a => 'M' + a.map((v, i) => X(i) + ' ' + Y(v)).join(' L ');
+  const faintDots = (a, c) => a.slice(0, cur).map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="2.4" fill="${c}" opacity=".3"/>`).join('');
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="96" style="display:block">
+    <line x1="${PXL}" y1="${base}" x2="${W - PXL}" y2="${base}" stroke="#DCD0AE"/>
+    <path d="${trail(exp)}" fill="none" stroke="#A13E3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/>
+    <path d="${trail(inc)}" fill="none" stroke="#1E6B3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/>
+    ${faintDots(exp, '#A13E3E')}${faintDots(inc, '#1E6B3E')}
+    <circle cx="${X(cur)}" cy="${Y(inc[cur])}" r="8" fill="#1E6B3E" opacity=".14"/><circle cx="${X(cur)}" cy="${Y(inc[cur])}" r="5" fill="#1E6B3E"/>
+    <circle cx="${X(cur)}" cy="${Y(exp[cur])}" r="8" fill="#A13E3E" opacity=".14"/><circle cx="${X(cur)}" cy="${Y(exp[cur])}" r="5" fill="#A13E3E"/></svg>
+    <div class="ln-x">${mo.map((d, i) => `<span class="${i === cur ? 'cur' : 'old'}">${THAI_MONTHS_SHORT[d.getMonth()]}</span>`).join('')}</div>`;
+  return `<div class="ln-left">${svg}</div>`;
+}
 function renderPie(monthTxAll) {
   const container = document.getElementById('pieContent');
+  const ttl = document.querySelector('.pie-title > span'); if (ttl) ttl.textContent = chartStyle === 'line' ? 'แนวโน้มรายรับ-รายจ่าย' : 'สัดส่วนรายรับ-รายจ่ายเดือนนี้';
   const totalIn = monthTxAll.filter(t => t.type === 'in').reduce((s,t) => s+t.amount, 0);
   const totalOut = monthTxAll.filter(t => t.type === 'out').reduce((s,t) => s+t.amount, 0);
   const total = totalIn + totalOut;
+  if (chartStyle === 'line') {
+    const net = totalIn - totalOut;
+    const lg = `<div class="pie-legend">
+        <div class="pie-legend-row"><span class="pie-dot" style="background:var(--deposit)"></span><span class="pie-legend-label">รายรับ</span><span class="pie-legend-amt" style="color:var(--deposit)">${fmt(totalIn)}</span></div>
+        <div class="pie-legend-row"><span class="pie-dot" style="background:var(--withdraw)"></span><span class="pie-legend-label">รายจ่าย</span><span class="pie-legend-amt" style="color:var(--withdraw)">${fmt(totalOut)}</span></div>
+        <div class="pie-legend-row" style="border-top:1px dashed var(--line);padding-top:8px;margin-top:2px;"><span class="pie-dot" style="visibility:hidden"></span><span class="pie-legend-label" style="font-weight:700">${net >= 0 ? 'เหลือ' : 'ขาด'}</span><span class="pie-legend-amt" style="color:var(--${net >= 0 ? 'deposit' : 'withdraw'});font-weight:800">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))}</span></div>
+      </div>`;
+    container.innerHTML = `<div class="pie-body">${lineLeftHtml()}${lg}</div>${rankHtmlFor(monthTxAll)}`;
+    return;
+  }
 
   let circleHtml, legendHtml;
   if (chartStyle === 'bar' && total > 0) {
@@ -7055,7 +7195,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261211063000';
+const PAGE_BUILD = '20261220110000';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7625,8 +7765,17 @@ function homeCardHtml(id) {
     const L = bkList().filter(x => x.n || x.hasOpen);
     let h = '<div class="hc-t"><span>🏦 บัญชี/ธนาคาร</span><a onclick="openBank()">ดูทั้งหมด ›</a></div>';
     if (!L.length) return h + '<div class="hc-mut">ยังไม่มีรายการที่ระบุบัญชี ตอนบันทึกรายการให้เลือก "บัญชีที่ใช้"</div>';
-    L.sort((a, b) => b.n - a.n || Math.abs(b.bal) - Math.abs(a.bal)).slice(0, 5).forEach(x => { h += `<div class="hc-row" style="cursor:pointer" onclick="openBank('${escapeHtml(x.name).replace(/'/g, '')}')"><span>${acctIconHtml(x.name)} ${escapeHtml(x.name)}</span><span style="font-weight:700;color:var(--${x.bal < 0 ? 'withdraw' : 'ink'})">${x.bal < 0 ? '−' : ''}${fmt(Math.abs(x.bal))}</span></div>`; });
-    if (L.length > 5) h += `<div class="hc-more" onclick="openBank()"><span>ดูอีก ${L.length - 5} บัญชี</span><span>›</span></div>`;
+    const tot = L.reduce((s, x) => s + x.bal, 0);
+    const BK_AC = ['#4C9A6B', '#C06A5F', '#5B7FA6', '#C2982F', '#8A6DA8', '#4F9D9D'];
+    const acColor = n => { let s = 0; for (let i = 0; i < n.length; i++) s += n.charCodeAt(i); return BK_AC[s % BK_AC.length]; };
+    h += `<div class="bkhc-tot"><span class="hc-mut">💰 รวมทุกบัญชี</span><b style="color:var(--${tot < 0 ? 'withdraw' : 'ink'})">${tot < 0 ? '−' : ''}${fmt(Math.abs(tot))}</b></div>`;
+    h += '<div class="bkhc-grid">';
+    L.sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal) || b.n - a.n).slice(0, 2).forEach(x => {
+      const neg = x.bal < 0;
+      h += `<div class="bkhc-tile" style="border-left-color:${acColor(x.name)}" onclick="openBank('${escapeHtml(x.name).replace(/'/g, '')}')"><span class="bkhc-ic">${acctIconHtml(x.name)}</span><div class="bkhc-nm">${escapeHtml(x.name)}</div><div class="bkhc-bal" style="color:var(--${neg ? 'withdraw' : 'ink'})">${neg ? '−' : ''}${fmt(Math.abs(x.bal))}</div><div class="bkhc-sub">${x.n} รายการ</div></div>`;
+    });
+    h += '</div>';
+    if (L.length > 2) h += `<div class="hc-more" onclick="openBank()"><span>ดูอีก ${L.length - 2} บัญชี</span><span>›</span></div>`;
     return h;
   }
   if (id === 'profit') {
