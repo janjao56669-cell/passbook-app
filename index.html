@@ -4801,7 +4801,8 @@ function jarAmount(id) {
 }
 function savedTotal() { let s = 0; savings.moves.forEach(m => { s += m.type === 'dep' ? m.amount : -m.amount; }); return Math.round(s * 100) / 100; }
 function txNetTotal() { let s = 0; transactions.forEach(t => { s += t.type === 'in' ? t.amount : -t.amount; }); return Math.round(s * 100) / 100; }
-function availableBalance() { return Math.round((txNetTotal() - savedTotal()) * 100) / 100; }
+function openingTotal() { let s = 0; const o = acctData && acctData.open; if (o) for (const k in o) { const v = Number(o[k]); if (isFinite(v)) s += v; } return Math.round(s * 100) / 100; }
+function availableBalance() { return Math.round((txNetTotal() + openingTotal() - savedTotal()) * 100) / 100; }
 /* ---- hide the savings amounts behind a 6-digit code ---- */
 const SAVLOCK_KEY = 'savLock';
 let savLock = null;   // { salt, hash } once a code has been set
@@ -7020,7 +7021,7 @@ function render() {
   allTxWithBalance = withBalance;
 
   const savedNow = savedTotal();
-  const availNow = running - savedNow;
+  const availNow = running + openingTotal() - savedNow;   // include per-account opening balances so this matches the accounts card total
   document.getElementById('totalBalance').textContent = fmt(availNow);
 
   const receivableTotal = receivables.filter(r => r.status !== 'paid').reduce((s, r) => s + r.amount, 0);
@@ -7195,7 +7196,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261220110000';
+const PAGE_BUILD = '20261220114500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
