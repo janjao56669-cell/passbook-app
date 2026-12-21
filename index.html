@@ -1601,6 +1601,8 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
     <input type="date" class="date-input" id="bkDate">
     <div class="field-label"><span>หมวดหมู่</span></div>
     <div class="chip-row" id="bkCats"></div>
+    <div class="field-label"><span>บัญชี/ช่องทาง</span></div>
+    <div class="chip-row" id="bkAcctChips"></div>
     <div class="field-label"><span>บันทึกช่วยจำ</span></div>
     <input type="text" class="text-input" id="bkNote" maxlength="60" autocomplete="off">
     <div class="fb-error" id="bkError"></div>
@@ -5410,7 +5412,9 @@ function openBankConfirm(id) {
   document.getElementById('bkDate').max = todayStr();
   document.getElementById('bkNote').value = it.n || '';
   bankCat = guessBankCategory(it.t, it.n);
-  bkRenderCats(); showBkError('');
+  bkRenderCats();
+  renderAcctChips(lastAcct(), 'bkAcctChips');   // default to last-used account so the slip gets an account (editable)
+  showBkError('');
   document.getElementById('bankConfirmOverlay').classList.add('show');
 }
 function closeBankConfirm() { document.getElementById('bankConfirmOverlay').classList.remove('show'); bankEditingId = null; }
@@ -5422,12 +5426,15 @@ async function saveBankEntry() {
   let date = document.getElementById('bkDate').value || todayStr();
   if (isFutureDate(date)) { showBkError('เลือกวันที่ในอนาคตไม่ได้'); return; }
   if (!bankCat) { showBkError('กรุณาเลือกหมวดหมู่'); return; }
+  if (acctChoices().length && !selectedAcct) { showBkError('กรุณาเลือกบัญชี/ช่องทาง'); return; }
   const note = document.getElementById('bkNote').value.trim().slice(0, 60);
   transactions.push({
     id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
     type: it.t, amount: Math.round(amount * 100) / 100, date, category: bankCat, note, createdAt: Date.now(),
+    ...(selectedAcct ? { acct: selectedAcct } : {}),
     ...(date === todayStr() ? { time: nowHM() } : {})
   });
+  if (selectedAcct) { try { localStorage.setItem(ACCT_LAST_KEY, selectedAcct); } catch (e) {} }
   bankPending = bankPending.filter(x => x.id !== it.id);
   rememberBankSeen(it); saveBankPending();
   await saveTransactions();
@@ -5560,9 +5567,11 @@ async function recurAct(kind, btn) {
     row.dataset.busy = '1';
     let cat = it.category;
     if (!(categories[it.type] || []).some(c => c.name === cat)) cat = await ensureOthersCategory(it.type);
+    const recAcct = it.acct || lastAcct() || (acctChoices()[0] || '');   // recurring items get an account so they aren't floating
     transactions.push({
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-      type: it.type, amount, date, category: cat, note: it.name, createdAt: Date.now()
+      type: it.type, amount, date, category: cat, note: it.name, createdAt: Date.now(),
+      ...(recAcct ? { acct: recAcct } : {})
     });
     it.doneMonths.push(ym); it.doneMonths = it.doneMonths.slice(-60);
     await saveTransactions();
@@ -7196,7 +7205,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261220114500';
+const PAGE_BUILD = '20261221124500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
