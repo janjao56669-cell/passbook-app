@@ -4444,11 +4444,12 @@ function sanitizeBudgets(obj) {
       if (n && n.length <= 60 && isFinite(v) && v > 0 && v < 1e10) cats[n] = Math.round(v * 100) / 100;
     });
     if (Object.keys(cats).length) e.cats = cats;
-    if (e.total || e.cats) out[k] = e;
+    if (Array.isArray(b.exclude)) { const ex = b.exclude.filter(n => typeof n === 'string' && n && n.length <= 60).slice(0, 200); if (ex.length) e.exclude = ex; }
+    if (e.total || e.cats || e.exclude) out[k] = e;
   });
-  if (Array.isArray(obj.exclude)) {
-    const ex = obj.exclude.filter(n => typeof n === 'string' && n && n.length <= 60).slice(0, 200);
-    if (ex.length) out.exclude = ex;
+  if (Array.isArray(obj.exclude)) {   // migrate old shared exclude list into each existing period (one-time)
+    const gex = obj.exclude.filter(n => typeof n === 'string' && n && n.length <= 60).slice(0, 200);
+    if (gex.length) ['day', 'week', 'month', 'year'].forEach(k => { if (out[k] && !out[k].exclude) out[k].exclude = gex.slice(); });
   }
   return out;
 }
@@ -4514,10 +4515,11 @@ function sumRange(start, end, type, cat) {
   }
   return Math.round(sum * 100) / 100;
 }
-// total 'out' for a budget's "all categories" line, minus the categories the user chose not to count (budgets.exclude)
-function totalOutUsed(start, end) {
+// total 'out' for a budget's "all categories" line, minus the categories NOT counted for THAT period (per-period exclude)
+function bgExclude(kind) { return (budgets[kind] && Array.isArray(budgets[kind].exclude)) ? budgets[kind].exclude : []; }
+function totalOutUsed(start, end, kind) {
   let used = sumRange(start, end, 'out');
-  (budgets.exclude || []).forEach(c => { used -= sumRange(start, end, 'out', c); });
+  bgExclude(kind).forEach(c => { used -= sumRange(start, end, 'out', c); });
   return Math.round(used * 100) / 100;
 }
 function catTotals(start, end, type) {
@@ -4706,16 +4708,18 @@ function budgetExcludePicker() {
   const wrap = document.createElement('div'); wrap.className = 'bg-exclude';
   const cats = (categories.out || []);
   if (!cats.length) return wrap;
-  const ex = budgets.exclude || [];
-  wrap.innerHTML = '<div class="bg-ex-head">ไม่นับหมวดนี้ในงบรวม (ติ๊ก = ไม่นับ เช่น ที่พัก/จ่ายหนี้) · หมวดที่ติ๊กยังนับในงบของหมวดเอง</div>';
+  const ex = bgExclude(bgKind);
+  wrap.innerHTML = '<div class="bg-ex-head">ไม่นับหมวดนี้ในงบรวม<b>ต่อ' + KIND_NAMES[bgKind] + '</b> (ติ๊ก = ไม่นับ เช่น ที่พัก/จ่ายหนี้) · แยกอิสระแต่ละช่วง · หมวดที่ติ๊กยังนับในงบของหมวดเอง</div>';
   const list = document.createElement('div'); list.className = 'bg-ex-list';
   cats.forEach(c => {
     const lab = document.createElement('label'); lab.className = 'bg-ex-item' + (ex.includes(c.name) ? ' off' : '');
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = ex.includes(c.name);
     cb.addEventListener('change', () => {
-      let arr = (budgets.exclude || []).slice();
+      const cur = budgets[bgKind] || (budgets[bgKind] = {});
+      let arr = (cur.exclude || []).slice();
       if (cb.checked) { if (!arr.includes(c.name)) arr.push(c.name); } else arr = arr.filter(x => x !== c.name);
-      if (arr.length) budgets.exclude = arr; else delete budgets.exclude;
+      if (arr.length) cur.exclude = arr; else delete cur.exclude;
+      if (!cur.total && !cur.cats && !cur.exclude) delete budgets[bgKind];
       saveBudgets(); renderBudget();   // redraw so the total above reflects the change
     });
     lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + catIconFor('out', c.name) + ' ' + c.name));
@@ -4731,7 +4735,7 @@ function renderBudget() {
   const body = document.getElementById('bgBody'); body.innerHTML = '';
   const b = budgets[bgKind] || {};
   const head = document.createElement('div'); head.className = 'field-label'; head.innerHTML = '<span><b>งบรวมทุกหมวด</b></span>'; body.appendChild(head);
-  body.appendChild(budgetItem(bgKind, null, '💰 รายจ่ายทั้งหมด', totalOutUsed(r.start, r.end), b.total));
+  body.appendChild(budgetItem(bgKind, null, '💰 รายจ่ายทั้งหมด', totalOutUsed(r.start, r.end, bgKind), b.total));
   body.appendChild(budgetExcludePicker());
   const h2 = document.createElement('div'); h2.className = 'field-label'; h2.innerHTML = '<span><b>งบแยกตามหมวด</b> (ไม่บังคับ)</span>'; body.appendChild(h2);
   const names = (categories.out || []).map(c => c.name);
@@ -4757,7 +4761,7 @@ function renderBudgetCard() {
     const b = budgets[k]; if (!b) return;
     const r = periodRange(k, t);
     if (b.total) {
-      const used = totalOutUsed(r.start, r.end); const pct = used / b.total * 100;
+      const used = totalOutUsed(r.start, r.end, k); const pct = used / b.total * 100;
       rows.push({ k, used, total: b.total, pct });
       if (used > b.total) overs.push('⚠️ รวมทุกหมวด เกินงบ' + KIND_NOW[k].replace('นี้', ''));
     }
@@ -4789,7 +4793,7 @@ function notifyBudget(entry) {
     const b = budgets[k]; if (!b) return;
     const r = periodRange(k, t);
     if (entry.date < r.start || entry.date > r.end) return;
-    if (b.total && !(budgets.exclude || []).includes(entry.category)) { const after = totalOutUsed(r.start, r.end); if (after > b.total && after - entry.amount <= b.total) msgs.push('เกินงบรวม' + KIND_NOW[k].replace('นี้', '') + 'แล้ว'); }
+    if (b.total && !bgExclude(k).includes(entry.category)) { const after = totalOutUsed(r.start, r.end, k); if (after > b.total && after - entry.amount <= b.total) msgs.push('เกินงบรวม' + KIND_NOW[k].replace('นี้', '') + 'แล้ว'); }
     const cb = (b.cats || {})[entry.category];
     if (cb) { const after = sumRange(r.start, r.end, 'out', entry.category); if (after > cb && after - entry.amount <= cb) msgs.push('หมวด ' + entry.category + ' เกินงบ' + KIND_NOW[k].replace('นี้', '')); }
   });
@@ -7205,7 +7209,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261221124500';
+const PAGE_BUILD = '20261221125300';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7714,7 +7718,7 @@ function budgetOverview() {
   const t = todayStr(), rows = [], items = [];
   ['day', 'week', 'month', 'year'].forEach(k => {
     const b = budgets[k]; if (!b) return; const r = periodRange(k, t);
-    if (b.total) { const used = totalOutUsed(r.start, r.end); const it = { k, name: '💰 รวมทุกหมวด', tot: true, used, total: b.total, pct: used / b.total * 100 }; rows.push(it); items.push(it); }
+    if (b.total) { const used = totalOutUsed(r.start, r.end, k); const it = { k, name: '💰 รวมทุกหมวด', tot: true, used, total: b.total, pct: used / b.total * 100 }; rows.push(it); items.push(it); }
     Object.keys(b.cats || {}).forEach(c => { if (!(b.cats[c] > 0)) return; const used = sumRange(r.start, r.end, 'out', c); items.push({ k, name: catIconFor('out', c) + ' ' + c, used, total: b.cats[c], pct: used / b.cats[c] * 100 }); });
   });
   items.forEach(x => { x.state = budgetState(x.used, x.total); });
