@@ -946,7 +946,7 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .bk-big { font-family: 'Noto Serif Thai', serif; font-size: 28px; font-weight: 700; } .bk-sub { color: var(--ink-soft); font-size: 12.5px; }
   .bk-chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin: 10px 0 4px; } .bk-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--ink-soft); } .bk-bars { display: flex; align-items: flex-end; gap: 2px; width: 100%; height: 100px; justify-content: center; } .bk-bars i { display: block; width: 42%; border-radius: 3px 3px 0 0; min-height: 1px; } .bk-bars i.in { background: var(--deposit); } .bk-bars i.out { background: var(--withdraw); } .bk-col.sel { color: var(--ink); font-weight: 700; } .bk-col { cursor: pointer; }
   .bk-in { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: #fff; } .bk-fl { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .bk-fl > span { flex: 0 0 38%; font-size: 13.5px; }
-  .hc-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(184,146,47,.10); border: 1px dashed var(--line); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
+  .hc-more { box-sizing: border-box; width: 100%; font-family: inherit; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(184,146,47,.10); border: 1px dashed var(--line); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
   .hc-more b { color: var(--withdraw); }
   .bkhc-tot { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0 8px; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
   .bkhc-tot b { font-size: 20px; font-weight: 800; font-family: 'Noto Serif Thai', serif; }
@@ -956,6 +956,17 @@ try { var __k = localStorage.getItem('uiTextSize'); var __z = {normal:1, large:1
   .bkhc-nm { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bkhc-bal { font-weight: 800; font-size: 18px; font-family: 'Noto Serif Thai', serif; margin-top: 1px; letter-spacing: -0.3px; }
   .bkhc-sub { font-size: 10.5px; color: var(--ink-soft); opacity: 0.8; margin-top: 2px; }
+  .bkhc-list { max-height: 214px; overflow-y: auto; scrollbar-width: none; margin-top: 9px; }   /* three accounts and a peek at the fourth */
+  .bkhc-list::-webkit-scrollbar { display: none; }
+  .bkhc-list.more { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+  .hcard[data-card="banks"] { position: relative; } .bkhc-fx { position: absolute; inset: 0; pointer-events: none; margin: -1px; }
+  .bkhc-ghost { box-sizing: border-box; background: #FFFDF8; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; }
+  .bkhc-row { box-sizing: border-box; height: 56px; display: flex; align-items: center; gap: 11px; background: #FFFDF8; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 0 12px; cursor: pointer; }
+  .bkhc-row + .bkhc-row { margin-top: 7px; }
+  .bkhc-row .bkhc-ic { font-size: 18px; flex: none; }
+  .bkhc-row .bkhc-nm { flex: 1; margin-top: 0; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bkhc-row small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+  .bkhc-row .bkhc-bal { flex: none; margin-top: 0; font-weight: 800; font-size: 17px; font-family: 'Noto Serif Thai', serif; letter-spacing: -0.3px; }
   .ba-sec { margin-top: 12px; } .ba-sec h4 { margin: 0 0 4px; font-size: 14.5px; display: flex; justify-content: space-between; }
   .ba-sec h4 em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--withdraw); }
   .ba-row { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; } .ba-row .top { display: flex; justify-content: space-between; gap: 8px; }
@@ -7262,7 +7273,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261223145500';
+const PAGE_BUILD = '20261223161800';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7375,7 +7386,7 @@ function xmasEnsureCss() {
     + '#xmasSnow{position:fixed;left:0;top:0;z-index:48;pointer-events:none}'
     + '#xmasGarland{position:fixed;top:5px;left:0;right:0;height:38px;z-index:49;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start;padding:0 6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}'
     + '#xmasGarland span{display:block;width:22px;height:36px}'
-    + 'body.xmas-busy #xmasRibbon,body.xmas-busy #xmasGarland,body.xmas-busy #xmasSnow,body.xmas-busy #xmasTree{display:none!important}'
+    + 'body.xmas-busy #xmasRibbon,body.xmas-busy #xmasGarland,body.xmas-busy #xmasSnow,body.xmas-busy #xmasFlakes,body.xmas-busy #xmasTree{display:none!important}'
     + 'body.xmas-on #bfab{background:#c0392b!important}'
     + '#xmasRibbon,#xmasGarland{transition:filter .6s}body.xmas-night #xmasRibbon,body.xmas-night #xmasGarland{filter:brightness(.25)}'
     + '#xmasGift{all:unset;position:fixed;left:50%;top:40%;width:112px;height:124px;margin:-62px 0 0 -56px;z-index:49;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(60,20,10,.35));animation:xgDrop 3.2s cubic-bezier(.3,.1,.35,1) both,xgBob 2.4s 3.2s ease-in-out infinite;transition:opacity .5s;-webkit-tap-highlight-color:transparent}'
@@ -7611,18 +7622,22 @@ function letGo(){ pid=null;
   held=ball=null; }
 function onUp(e){ if(e.pointerId===pid){ letGo(); if(e.pointerType==='mouse') eatClick=e.timeStamp; } }
 function onClick(e){ if(eatClick && e.timeStamp-eatClick<80){ e.preventDefault(); e.stopPropagation(); } eatClick=0; }   // mouse: the click that follows a drag
-function step(){ tick++;
+function stepFlakes(){
   for(const f of flakes){ f.y+=f.sp; f.sw+=0.02; f.x+=f.dr+Math.sin(f.sw)*0.3; if(f.x<-10)f.x=W+10; if(f.x>W+10)f.x=-10;
-    if(f.y>=s[colAt(f.x)]){ addSnow(f.x,3); Object.assign(f,newFlake(false)); } }
+    if(f.y>=s[colAt(f.x)]){ addSnow(f.x,3); Object.assign(f,newFlake(false)); } } }
+function step(){ tick++;
+  stepFlakes();
   settle(); stepBalls(); stepSki(); for(const g of glints) g.p+=g.v;
   const men=stacks.filter(q=>q.radii.length>1&&!q.dying&&!q.used); if(men.length>=3&&xmasReward()) for(const q of men) q.used=true;   // each snowman earns once
   stepSanta();
 }
 function curve(f){ let py=f(0); ctx.lineTo(0,py); for(let i=1;i<cols;i++){const y=f(i); ctx.quadraticCurveTo((i-1)*COLW,py,(i-0.5)*COLW,(py+y)/2); py=y;} ctx.lineTo(W,py); }
 function drift(f,c0,c1,c2){ ctx.beginPath(); ctx.moveTo(0,ground); curve(f); ctx.lineTo(W,ground); ctx.closePath(); const g=ctx.createLinearGradient(0,Math.min(ground-10,d[0],d[cols>>2],d[cols-1]),0,ground+6); g.addColorStop(0,c0); g.addColorStop(0.5,c1); g.addColorStop(1,c2); ctx.fillStyle=g; ctx.fill(); }
+function drawFlakes(ctx){
+  for(const f of flakes){ ctx.fillStyle='rgba(116,148,192,.30)'; ctx.beginPath(); ctx.arc(f.x+0.3,f.y+0.5,f.r+0.7,0,6.283); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); } }
 function draw(){
   ctx.clearRect(0,0,W,H);
-  for(const f of flakes){ ctx.fillStyle='rgba(116,148,192,.30)'; ctx.beginPath(); ctx.arc(f.x+0.3,f.y+0.5,f.r+0.7,0,6.283); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); }
+  if(!resting) drawFlakes(ctx);
   ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,ground); ctx.arc(fab.cx,fab.cy,fab.rad,0,6.283); ctx.clip('evenodd');   // the button is solid: no snow is ever painted on its face
   ctx.lineJoin='round'; for(const [w,a] of [[7,.05],[4,.09],[1.8,.30]]){ ctx.beginPath(); ctx.moveTo(0,d[0]); curve(i=>d[i]); ctx.strokeStyle='rgba(92,124,172,'+a+')'; ctx.lineWidth=w; ctx.stroke(); }
   drift(i=>d[i],'#ffffff','#f6f9fd','#d3dfee');
@@ -7641,10 +7656,19 @@ function draw(){
 let last=0,acc=0,tree=null,treeY=-1;                          // fixed 60 steps a second, so 60Hz and 120Hz screens run alike
 function seatTree(){ const t=document.getElementById('xmasTree'); if(!t) return; const y=Math.round(surf(33)-60+Math.min(9,2+ground-surf(33))); if(t===tree&&y===treeY) return; tree=t; treeY=y;
   t.style.cssText='position:fixed;z-index:41;pointer-events:none;width:42px;height:60px;left:12px;top:'+y+'px;filter:drop-shadow(0 2px 3px rgba(120,150,185,.35))'; }
+// while a card changes shape the drift stays as it is, and only the flakes are drawn, on their own canvas behind it: redrawing both drops frames (so does a full-resolution flake canvas)
+let resting=false,fcv=null,fctx=null;
+function rest(on){ resting=on;
+  if(on){ if(!fcv){ fcv=document.createElement('canvas'); fcv.id='xmasFlakes'; fcv.setAttribute('aria-hidden','true'); fcv.style.cssText='position:fixed;left:0;top:0;z-index:47;pointer-events:none'; fctx=fcv.getContext('2d'); }
+    fcv.width=W; fcv.height=H; fcv.style.width=cv.style.width; fcv.style.height=cv.style.height; cv.before(fcv); draw(); }
+  else fcv.remove(); }
 function frame(t){ raf=requestAnimationFrame(frame);
+  if(resting!==(t<window.snowRest)) rest(!resting);
   if(document.body.classList.contains('xmas-busy')){ if(pid!==null) letGo(); last=0; return; }                    // a sheet is open: frozen and hidden
-  acc=Math.min(acc+(last?t-last:16.7),84); last=t; while(acc>=16.6){step();acc-=16.667;} draw(); seatTree(); }
-function layoutNow(){ setup(); if(still){ for(let i=0;i<cols;i++) s[i]=floorY[i]-Math.min(maxA[i],22+7*dune[i]); for(let i=0;i<120;i++) settle(); flakes=[]; draw(); seatTree(); } }
+  acc=Math.min(acc+(last?t-last:16.7),84); last=t;
+  if(resting){ while(acc>=16.6){stepFlakes();acc-=16.667;} fctx.clearRect(0,0,W,H); drawFlakes(fctx); return; }
+  while(acc>=16.6){step();acc-=16.667;} draw(); seatTree(); }
+function layoutNow(){ setup(); if(resting) rest(true); if(still){ for(let i=0;i<cols;i++) s[i]=floorY[i]-Math.min(maxA[i],22+7*dune[i]); for(let i=0;i<120;i++) settle(); flakes=[]; draw(); seatTree(); } }
 function listen(on){ const f=on?'addEventListener':'removeEventListener', o={passive:false,capture:true};
   document[f]('touchstart',onTouch,o); window[f]('pointerdown',onDown); window[f]('pointermove',onMove); window[f]('pointerup',onUp); window[f]('pointercancel',onUp); document[f]('click',onClick,true); }
 return {
@@ -7652,7 +7676,7 @@ return {
     cv=document.createElement('canvas'); cv.id='xmasSnow'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv); ctx=cv.getContext('2d');
     still=matchMedia('(prefers-reduced-motion:reduce)').matches;      // asked for no motion: a quiet drift, nothing moves
     layoutNow(); if(!still){ listen(true); last=0; raf=requestAnimationFrame(frame); } },
-  stop(){ if(!cv) return; cancelAnimationFrame(raf); listen(false); cv.remove(); cv=ctx=null; s=[]; stacks=[]; falling=[]; held=ball=null; pid=null; santa={on:false,trail:[]}; ski=null; night=0; coins=[]; document.body.classList.remove('xmas-night'); },
+  stop(){ if(!cv) return; cancelAnimationFrame(raf); listen(false); if(resting) rest(false); cv.remove(); cv=ctx=null; s=[]; stacks=[]; falling=[]; held=ball=null; pid=null; santa={on:false,trail:[]}; ski=null; night=0; coins=[]; document.body.classList.remove('xmas-night'); },
   fly, ski:skiGo, gold:()=>goldPic,
   resize(){ if(cv) layoutNow(); }
 };
@@ -8185,6 +8209,35 @@ function openBudgetAll() {
   document.getElementById('budgetAllOverlay').classList.add('show');
 }
 function closeBudgetAll() { document.getElementById('budgetAllOverlay').classList.remove('show'); }
+let bankCardOpen = false;                       // the account card: two biggest, or all of them in a list; closed again on every start
+// the two tiles turn into the first two rows (and back): their box, icon, name and balance travel from the old place to the new one
+function toggleBankCard() {
+  const d = document.querySelector('.hcard[data-card="banks"]'); if (!d) return;
+  d.querySelectorAll('.bkhc-fx').forEach(e => e.remove()); d.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !d.animate;
+  const z = d.getBoundingClientRect().width / d.offsetWidth || 1;                      // the page may be zoomed by the text-size setting
+  const shot = () => { const o = d.getBoundingClientRect(), at = e => { const r = e.getBoundingClientRect(); return { x: (r.left - o.left) / z, y: (r.top - o.top) / z, w: r.width / z, h: r.height / z }; };
+    const ls = d.querySelector('.bkhc-list');
+    return { h: o.height / z, bar: at(d.querySelector('.hc-more')), list: ls && at(ls), items: [...d.querySelectorAll('.bkhc-tile,.bkhc-row')].map(e => ({ e, box: at(e), parts: ['.bkhc-ic', '.bkhc-nm', '.bkhc-bal', '.bkhc-sub,small'].map(q => { const p = e.querySelector(q); const s = getComputedStyle(p); return { p, f: parseFloat(s.fontSize), c: s.color, ...at(p) }; }) })) }; };
+  const A = calm ? null : shot(), gone = calm ? [] : A.items.slice(2).filter(q => q.box.y < A.list.y + A.list.h && q.box.y + q.box.h > A.list.y).map(q => ({ q, c: q.e.cloneNode(true) }));
+  bankCardOpen = !bankCardOpen; d.innerHTML = homeCardHtml('banks');
+  if (calm) return;
+  window.snowRest = performance.now() + 420;
+  const B = shot(), fx = document.createElement('div'), T = { duration: 380, easing: 'cubic-bezier(.32,.72,.25,1)', fill: 'both' }; fx.className = 'bkhc-fx'; fx.setAttribute('aria-hidden', 'true'); d.appendChild(fx);
+  const place = (e, r) => { e.style.cssText += `;position:absolute;left:${r.x}px;top:${r.y}px;margin:0;`; fx.appendChild(e); return e; };
+  B.items.slice(0, 2).forEach((b, n) => { const a = A.items[n]; b.e.style.opacity = 0;
+    const from = A.list && (a.box.y + a.box.h < A.list.y + 4) ? 0 : 1;                                       // it was scrolled out of sight: fade in instead of flying over the header
+    const g = place(document.createElement('div'), b.box); g.className = 'bkhc-ghost'; g.style.borderLeftColor = b.e.style.borderLeftColor;
+    const px = r => ({ left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); g.animate([{ ...px(a.box), opacity: from }, { ...px(b.box), opacity: 1 }], T);
+    b.parts.forEach((p, k) => { const o = a.parts[k], c = p.p.cloneNode(true), s = getComputedStyle(p.p); c.querySelectorAll('small').forEach(m => m.remove());
+      c.style.cssText += `;font:${s.fontWeight} ${s.fontSize}/${s.lineHeight} ${s.fontFamily};letter-spacing:${s.letterSpacing};white-space:nowrap;transform-origin:0 0;width:auto;overflow:visible;`;
+      place(c, p); c.animate([{ transform: `translate(${o.x - p.x}px,${o.y - p.y}px) scale(${o.f / p.f})`, color: o.c, opacity: from }, { transform: 'none', color: p.c, opacity: 1 }], T); }); });
+  const hole = gone.length && place(document.createElement('div'), A.list); if (hole) { hole.style.cssText += `width:${A.list.w}px;height:${A.list.h}px;overflow:hidden;`; fx.prepend(hole); hole.animate([{ height: A.list.h + 'px' }, { height: Math.max(0, B.bar.y - A.list.y - 8) + 'px' }], T); fx.style.clipPath = `inset(${Math.min(A.list.y, B.items[0].box.y)}px -9px -9px)`; }   // rows on their way out stay between the total and the rising button
+  gone.forEach(({ q, c }) => { place(c, { x: q.box.x - A.list.x, y: q.box.y - A.list.y }); hole.appendChild(c); c.style.width = q.box.w + 'px'; c.animate([{ opacity: .9 }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 170, fill: 'both' }); });
+  B.items.slice(2).forEach((b, n) => b.e.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 110 + Math.min(n, 4) * 55, easing: 'ease-out', fill: 'backwards' }));
+  d.querySelector('.hc-more').animate([{ transform: `translateY(${A.bar.y - B.bar.y}px)` }, { transform: 'none' }], T);
+  d.animate([{ height: A.h + 'px', overflow: 'hidden' }, { height: B.h + 'px', overflow: 'hidden' }], { ...T, fill: 'none' }).onfinish = () => { fx.remove(); B.items.slice(0, 2).forEach(b => { b.e.style.opacity = ''; }); };
+}
 function homeCardHtml(id) {
   const t = todayStr();
   if (id === 'budget') {
@@ -8218,13 +8271,23 @@ function homeCardHtml(id) {
     const BK_AC = ['#4C9A6B', '#C06A5F', '#5B7FA6', '#C2982F', '#8A6DA8', '#4F9D9D'];
     const acColor = n => { let s = 0; for (let i = 0; i < n.length; i++) s += n.charCodeAt(i); return BK_AC[s % BK_AC.length]; };
     h += `<div class="bkhc-tot"><span class="hc-mut">💰 รวมทุกบัญชี</span><b style="color:var(--${tot < 0 ? 'withdraw' : 'ink'})">${tot < 0 ? '−' : ''}${fmt(Math.abs(tot))}</b></div>`;
+    L.sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal) || b.n - a.n);
+    if (bankCardOpen && L.length > 2) {
+      h += `<div class="bkhc-list${L.length > 3 ? ' more' : ''}" onscroll="this.classList.toggle('more', this.scrollTop + this.clientHeight < this.scrollHeight - 4)">`;
+      L.forEach(x => {
+        const neg = x.bal < 0;
+        h += `<div class="bkhc-row" style="border-left-color:${acColor(x.name)}" onclick="openBank('${escapeHtml(x.name).replace(/'/g, '')}')"><span class="bkhc-ic">${acctIconHtml(x.name)}</span><div class="bkhc-nm">${escapeHtml(x.name)}<small>${x.n} รายการ</small></div><div class="bkhc-bal" style="color:var(--${neg ? 'withdraw' : 'ink'})">${neg ? '−' : ''}${fmt(Math.abs(x.bal))}</div></div>`;
+      });
+      h += '</div>';
+      return h + '<button type="button" class="hc-more" onclick="toggleBankCard()"><span>ย่อกลับ</span><span>▴</span></button>';
+    }
     h += '<div class="bkhc-grid">';
-    L.sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal) || b.n - a.n).slice(0, 2).forEach(x => {
+    L.slice(0, 2).forEach(x => {
       const neg = x.bal < 0;
       h += `<div class="bkhc-tile" style="border-left-color:${acColor(x.name)}" onclick="openBank('${escapeHtml(x.name).replace(/'/g, '')}')"><span class="bkhc-ic">${acctIconHtml(x.name)}</span><div class="bkhc-nm">${escapeHtml(x.name)}</div><div class="bkhc-bal" style="color:var(--${neg ? 'withdraw' : 'ink'})">${neg ? '−' : ''}${fmt(Math.abs(x.bal))}</div><div class="bkhc-sub">${x.n} รายการ</div></div>`;
     });
     h += '</div>';
-    if (L.length > 2) h += `<div class="hc-more" onclick="openBank()"><span>ดูอีก ${L.length - 2} บัญชี</span><span>›</span></div>`;
+    if (L.length > 2) h += `<button type="button" class="hc-more" onclick="toggleBankCard()"><span>ดูอีก ${L.length - 2} บัญชี</span><span>▾</span></button>`;
     return h;
   }
   if (id === 'profit') {
