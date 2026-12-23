@@ -3662,9 +3662,10 @@ function annShow() {
   document.getElementById('annGo').onclick = () => { annDismiss(); openCheck(); };
   ov.classList.add('show');
 }
+let annRetry = null;
 function annTry() {
   if (!annDue()) return;
-  if (document.querySelector('.overlay.show')) { setTimeout(annTry, 60000); return; }   // never interrupt something the person is doing
+  if (document.querySelector('.overlay.show')) { clearTimeout(annRetry); annRetry = setTimeout(annTry, 5000); return; }   // never interrupt something the person is doing
   annShow();
   try { notify('news', ntfPlain(ANNOUNCEMENT.title), ntfPlain(ANNOUNCEMENT.text).slice(0, 180), 'ann' + ANNOUNCEMENT.id + todayStr()); } catch (e) {}
 }
@@ -7261,7 +7262,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261223144700';
+const PAGE_BUILD = '20261223145500';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
