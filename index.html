@@ -7261,7 +7261,7 @@ if ('serviceWorker' in navigator) {
 
 // Must equal BUILD_ID in sw.js for the same release. If the newest sw.js on the server has this same build,
 // this page IS the newest version (the page is always loaded fresh), so there is nothing to update to.
-const PAGE_BUILD = '20261223143000';
+const PAGE_BUILD = '20261223144700';
 async function pageIsCurrent() {
   try {
     const r = await fetch('sw.js?c=' + Date.now(), { cache: 'no-store' });
@@ -7454,16 +7454,16 @@ function rollTo(x){                                          // move the rolling
 }
 function layout(st){ const out=[]; let base=surf(st.x)+Math.min(3,st.show[0]*0.12)-st.lift;   // sunk a little into the snow
   st.show.forEach((r,i)=>{out.push({x:st.x+(i?st.off:0),y:base-r,r});base-=r*1.94;}); return out; }
-function stand(x,r,vy,rot){ stacks.push({x:clamp(x,r,W-r),radii:[r],show:[r],off:0,lift:0,vy:vy>1.5?-vy*0.19:0,rot,born:now(),life:1200+Math.random()*900}); }
-function top2(st,r){                                         // second ball lands: the bigger one becomes the body
-  const old=st.radii[0]; st.show=[st.show[0],r]; st.radii=[old,r].sort((a,b)=>b-a); st.radii[1]=Math.min(st.radii[1],st.radii[0]*HEAD); st.born=now(); st.dying=false; }
+function stand(x,r,vy,rot,used){ stacks.push({used:!!used,x:clamp(x,r,W-r),radii:[r],show:[r],off:0,lift:0,vy:vy>1.5?-vy*0.19:0,rot,born:now(),life:1200+Math.random()*900}); }
+function top2(st,r,used){                                         // second ball lands: the bigger one becomes the body
+  const old=st.radii[0]; st.show=[st.show[0],r]; st.radii=[old,r].sort((a,b)=>b-a); st.radii[1]=Math.min(st.radii[1],st.radii[0]*HEAD); st.born=now(); st.dying=false; st.used=st.used||!!used; }
 
 function stepBalls(){
   if(ball){ const r=ballR(), t=surf(ball.x)+2-r; ball.y=ball.y==null?t:ball.y+(t-ball.y)*0.4; }
   for(let i=falling.length-1;i>=0;i--){ const b=falling[i]; b.vy+=G; b.y+=b.vy; let hit=null;
     for(const st of stacks){ const L=layout(st), t=L[L.length-1]; if(!st.dying&&Math.abs(b.x-t.x)<(b.r+t.r)*0.72&&b.y+b.r>=t.y-t.r&&b.y<t.y){hit=st;break;} }
-    if(hit){ falling.splice(i,1); if(hit.radii.length>1) crumble(hit.x,b.r); else {hit.off=b.x-hit.x; top2(hit,b.r);} }
-    else if(b.y+b.r>=surf(b.x)){ falling.splice(i,1); stand(b.x,b.r,b.vy,b.rot); } }
+    if(hit){ falling.splice(i,1); if(hit.radii.length>1) crumble(hit.x,b.r); else {hit.off=b.x-hit.x; top2(hit,b.r,b.used);} }
+    else if(b.y+b.r>=surf(b.x)){ falling.splice(i,1); stand(b.x,b.r,b.vy,b.rot,b.used); } }
   for(let i=stacks.length-1;i>=0;i--){ const st=stacks[i];
     if(st.vy||st.lift>0){ st.vy+=G; st.lift-=st.vy; if(st.lift<=0){ st.lift=0; st.vy=st.vy>1.5?-st.vy*0.25:0; } }
     st.off*=0.8; st.show=st.show.map((r,k)=>r+(st.radii[k]-r)*0.18);
@@ -7523,7 +7523,7 @@ function drawSki(){ if(!ski) return; const k=ski, w=78, h=w*402/450;
     ctx.fillStyle='rgba(60,80,110,.18)'; ctx.beginPath(); ctx.roundRect(x-bw/2,y-11,bw,26,13); ctx.fill();
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(x-bw/2,y-13,bw,26,13); ctx.moveTo(k.x-2,y+12); ctx.lineTo(k.x+7,y+20); ctx.lineTo(k.x+11,y+12); ctx.fill();
     ctx.fillStyle='#b3262e'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,x,y+0.5); ctx.textAlign='start'; ctx.textBaseline='alphabetic'; } }
-let santa={on:false,x:0,y:0,t:0,trail:[]}, santaArmed=true, night=0, coins=[], stars=[], goldPic=null;
+let santa={on:false,x:0,y:0,t:0,trail:[]}, night=0, coins=[], stars=[], goldPic=null;
 const santaImg=new Image(); let santaPic=null;           // one illustration, rasterised once so flying it stays cheap on phones
 santaImg.onload=()=>{ const c=document.createElement('canvas'); c.width=1080; c.height=478; c.getContext('2d').drawImage(santaImg,0,0,1080,478); santaPic=c;
   goldPic=document.createElement('canvas'); goldPic.width=1080; goldPic.height=478; const g=goldPic.getContext('2d'), f=(m,s)=>{g.globalCompositeOperation=m;g.fillStyle=s;g.fillRect(0,0,1080,478);};
@@ -7596,8 +7596,8 @@ function onSnow(x,y){ const t=surf(x); return ground-t>=6 && y>=t-GRAB && y<grou
 function free(e){ return cv && !still && !document.body.classList.contains('xmas-busy') && !(e.target.closest && e.target.closest('.bnav,.overlay,.toast')); }
 function onTouch(e){ const t=e.changedTouches[0]; if(pid!==null || (free(e) && (pick(t.clientX,t.clientY)||onSnow(t.clientX,t.clientY)))) e.preventDefault(); }   // no scroll, and no tap reaching the entry behind
 function onDown(e){ if(pid!==null || e.button>0 || !free(e)) return; const x=e.clientX,y=e.clientY, h=pick(x,y);
-  if(h){ const st=stacks[h.i]; stacks.splice(h.i,1); held={x,y,r:st.radii[h.k],rot:st.rot+h.k*2};
-    if(h.L.length>1){ const o=h.L[1-h.k]; if(h.k) stacks.push({...st,radii:[st.radii[0]],show:[st.show[0]],born:now()}); else falling.push({x:o.x,y:o.y,r:st.radii[1],vy:0,rot:st.rot+2}); } }
+  if(h){ const st=stacks[h.i]; stacks.splice(h.i,1); held={x,y,r:st.radii[h.k],rot:st.rot+h.k*2,used:st.used};
+    if(h.L.length>1){ const o=h.L[1-h.k]; if(h.k) stacks.push({...st,radii:[st.radii[0]],show:[st.show[0]],born:now()}); else falling.push({x:o.x,y:o.y,r:st.radii[1],vy:0,rot:st.rot+2,used:st.used}); } }
   else if(onSnow(x,y)){ lx=x; ball={x,y:null,mass:Math.PI*16,rot:0,dir:1}; rollTo(x); }
   else return;
   pid=e.pointerId; }
@@ -7605,7 +7605,7 @@ function onMove(e){ if(e.pointerId!==pid) return; const x=clamp(e.clientX,0,W);
   if(held){ held.rot+=(x-held.x)*0.01; held.x=x; held.y=e.clientY; return; }
   const from=lx, n=Math.max(1,Math.ceil(Math.abs(x-from)/3)); for(let k=1;k<=n&&ball;k++) rollTo(from+(x-from)*k/n); lx=x; }
 function letGo(){ pid=null;
-  if(held) falling.push({x:clamp(held.x,held.r,W-held.r),y:Math.min(held.y,surf(held.x)-held.r),r:held.r,vy:0,rot:held.rot});
+  if(held) falling.push({x:clamp(held.x,held.r,W-held.r),y:Math.min(held.y,surf(held.x)-held.r),r:held.r,vy:0,rot:held.rot,used:held.used});
   if(ball){ const r=ballR(); if(r>=8) stand(ball.x,r,0,ball.rot); else crumble(ball.x,r); }
   held=ball=null; }
 function onUp(e){ if(e.pointerId===pid){ letGo(); if(e.pointerType==='mouse') eatClick=e.timeStamp; } }
@@ -7614,7 +7614,7 @@ function step(){ tick++;
   for(const f of flakes){ f.y+=f.sp; f.sw+=0.02; f.x+=f.dr+Math.sin(f.sw)*0.3; if(f.x<-10)f.x=W+10; if(f.x>W+10)f.x=-10;
     if(f.y>=s[colAt(f.x)]){ addSnow(f.x,3); Object.assign(f,newFlake(false)); } }
   settle(); stepBalls(); stepSki(); for(const g of glints) g.p+=g.v;
-  if(stacks.filter(q=>q.radii.length>1&&!q.dying).length>=3){ if(santaArmed){ santaArmed=false; xmasReward(); } } else santaArmed=true;
+  const men=stacks.filter(q=>q.radii.length>1&&!q.dying&&!q.used); if(men.length>=3&&xmasReward()) for(const q of men) q.used=true;   // each snowman earns once
   stepSanta();
 }
 function curve(f){ let py=f(0); ctx.lineTo(0,py); for(let i=1;i<cols;i++){const y=f(i); ctx.quadraticCurveTo((i-1)*COLW,py,(i-0.5)*COLW,(py+y)/2); py=y;} ctx.lineTo(W,py); }
@@ -7651,7 +7651,7 @@ return {
     cv=document.createElement('canvas'); cv.id='xmasSnow'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv); ctx=cv.getContext('2d');
     still=matchMedia('(prefers-reduced-motion:reduce)').matches;      // asked for no motion: a quiet drift, nothing moves
     layoutNow(); if(!still){ listen(true); last=0; raf=requestAnimationFrame(frame); } },
-  stop(){ if(!cv) return; cancelAnimationFrame(raf); listen(false); cv.remove(); cv=ctx=null; s=[]; stacks=[]; falling=[]; held=ball=null; pid=null; santa={on:false,trail:[]}; ski=null; night=0; coins=[]; santaArmed=true; document.body.classList.remove('xmas-night'); },
+  stop(){ if(!cv) return; cancelAnimationFrame(raf); listen(false); cv.remove(); cv=ctx=null; s=[]; stacks=[]; falling=[]; held=ball=null; pid=null; santa={on:false,trail:[]}; ski=null; night=0; coins=[]; document.body.classList.remove('xmas-night'); },
   fly, ski:skiGo, gold:()=>goldPic,
   resize(){ if(cv) layoutNow(); }
 };
@@ -7734,16 +7734,18 @@ function xmasGiftsToday() { try { const a = (localStorage.getItem('xmasGifts') |
 function xmasReward() {
   let seen = ''; try { seen = localStorage.getItem('xmasSantaDay'); } catch (e) {}
   if (seen === todayStr()) {
-    if (!xmasInSeason()) return;                                   // theme forced on out of season: snow and Santa, no gifts
-    if (xmasGiftsToday() < 5) xmasDropGift(); else showToast('🎁 วันนี้เปิดครบ 5 กล่องแล้ว พรุ่งนี้มาใหม่นะ', 3500);
-    return;
+    if (!xmasInSeason()) return true;                                   // theme forced on out of season: snow and Santa, no gifts
+    if (xmasGiftsToday() < 5) return xmasDropGift();
+    showToast('🎁 วันนี้เปิดครบ 5 กล่องแล้ว พรุ่งนี้มาใหม่นะ', 3500); return true;
   }
-  if (xmasSantaFlies(false)) try { localStorage.setItem('xmasSantaDay', todayStr()); } catch (e) {}
+  if (!xmasSantaFlies(false)) return false;
+  try { localStorage.setItem('xmasSantaDay', todayStr()); } catch (e) {}
+  return true;
 }
 function xmasSantaFlies(gold, done) { const ok = xmasSnow.fly(gold, done); if (ok) xmasPlay('santa'); return ok; }
 const XMAS_GIFT = '<svg viewBox="0 0 100 110"><rect x="10" y="44" width="80" height="62" rx="5" fill="#c4242f"/><path d="M10 49a5 5 0 0 1 5-5h20v62H15a5 5 0 0 1-5-5z" fill="#fff" opacity=".1"/><path d="M66 44h19a5 5 0 0 1 5 5v52a5 5 0 0 1-5 5H66z" fill="#5f0b14" opacity=".22"/><rect x="42" y="44" width="16" height="62" fill="#f6c544"/><path d="M10 44h80v7H10z" fill="#5f0b14" opacity=".35"/><g class="lid"><rect x="5" y="28" width="90" height="19" rx="5" fill="#dd333d"/><rect x="42" y="28" width="16" height="19" fill="#ffd869"/><path d="M50 28C34 2 12 6 18 19c3 7 18 9 32 9z" fill="#f6c544"/><path d="M50 28C66 2 88 6 82 19c-3 7-18 9-32 9z" fill="#ffd869"/><path d="M48 26C38 13 26 11 26 17c0 5 12 8 22 9zM52 26c10-13 22-15 22-9 0 5-12 8-22 9z" fill="#b9811c" opacity=".55"/><rect x="43" y="20" width="14" height="11" rx="4" fill="#ffe59a"/></g></svg>';
 function xmasDropGift(gold) {
-  if (document.getElementById('xmasGift')) return;
+  if (document.getElementById('xmasGift')) return false;
   const b = document.createElement('button'); b.type = 'button'; b.id = 'xmasGift'; b.setAttribute('aria-label', 'เปิดกล่องของขวัญ'); b.innerHTML = XMAS_GIFT;
   const bye = setTimeout(() => { b.classList.add('bye'); setTimeout(() => b.remove(), 600); }, 20000);     // not opened: it leaves by itself
   b.onclick = () => {
@@ -7753,6 +7755,7 @@ function xmasDropGift(gold) {
     setTimeout(() => { b.remove(); if (!(got.id === 'gold' && xmasSantaFlies(true, show))) show(); }, 600);
   };
   document.body.appendChild(b);
+  return true;
 }
 function cardHtml(st, id, day) {
   const gold = id === 'gold', c = gold ? ['', st.gold] : st.cards[id];
